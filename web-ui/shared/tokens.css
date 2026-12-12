@@ -1,0 +1,151 @@
+/* 绿果TV 设计基础（v4 · 简约）
+ * 纯净底色 + 墨色文字；主按钮用墨色实底，品牌绿只做点缀（进度、选中、数字）。
+ * 不用阴影和玻璃质感：层次靠留白、字重与发丝线；浮层才有一层很轻的投影。 */
+:root{
+  --bg:#fff;--surface:#fff;--surface-2:#f6f6f6;--surface-3:#ececec;
+  --fill:rgba(0,0,0,.06);--fill-2:rgba(0,0,0,.035);--fill-3:rgba(0,0,0,.11);--sep:rgba(0,0,0,.09);--border:rgba(0,0,0,.14);
+  --text:#0c0c0d;--text-2:#4b4b4f;--text-3:#8b8b90;--text-4:#b9b9be;
+  --ink:#15803d;--ink-on:#fff;
+  --primary:#15803d;--primary-hover:#166534;--primary-ink:#fff;--primary-text:#15803d;--primary-soft:rgba(21,128,61,.1);--primary-glow:rgba(21,128,61,.26);
+  --gold:#a16207;--danger:#dc2626;--danger-hover:#b91c1c;--skeleton:#f0f0f1;--skeleton-hi:#fafafa;
+  --glass:var(--surface);--glass-strong:var(--surface);--glass-line:transparent;--glass-edge:var(--sep);
+  --side-bg:var(--surface);
+  --ring:inset 0 0 0 1px var(--sep);
+  --shadow-1:none;
+  --shadow-2:0 10px 34px rgba(0,0,0,.1);
+  --shadow-3:0 24px 64px rgba(0,0,0,.16);
+  --ambient-1:transparent;--ambient-2:transparent;
+  --r:10px;
+  --ease:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1);
+  --font:system-ui,-apple-system,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#0a0a0b;--surface:#141415;--surface-2:#1b1b1d;--surface-3:#262628;
+  --fill:rgba(255,255,255,.09);--fill-2:rgba(255,255,255,.055);--fill-3:rgba(255,255,255,.16);--sep:rgba(255,255,255,.1);--border:rgba(255,255,255,.18);
+  --text:#f4f4f5;--text-2:#b5b5ba;--text-3:#7c7c82;--text-4:#55555a;
+  --ink:#4ade80;--ink-on:#052e16;
+  --primary:#4ade80;--primary-hover:#22c55e;--primary-ink:#052e16;--primary-text:#4ade80;--primary-soft:rgba(74,222,128,.12);
+  --gold:#eab308;--danger:#f87171;--danger-hover:#ef4444;--skeleton:#18181a;--skeleton-hi:#242427;
+  --shadow-2:0 10px 34px rgba(0,0,0,.5);
+  --shadow-3:0 24px 64px rgba(0,0,0,.66);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:default;opacity:.4}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+:focus{outline:0}
+:focus-visible{outline:0}
+::selection{background:var(--primary-soft)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-thumb{background:var(--fill-3);border-radius:99px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:var(--text-4);background-clip:content-box;border:3px solid transparent}
+::-webkit-scrollbar-track{background:transparent}
+.icon{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon.fill{fill:currentColor;stroke:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* iOS 连续圆角（支持的浏览器自动启用） */
+@supports (corner-shape:squircle){
+  .sq,.poster,.panel,.glass,.btn,.chip,.card .poster,.hero,.tile .pv,.menu,#peek,.slist{corner-shape:squircle}
+}
+
+/* ---------- 骨架屏：同步流光（所有骨架共用一个时间轴） ---------- */
+.skel{position:relative;overflow:hidden;background:var(--skeleton);border-radius:12px}
+.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,var(--skeleton-hi) 42%,var(--skeleton-hi) 52%,transparent 74%);background-size:300vw 100%;background-attachment:fixed;animation:shimmer 1.6s linear infinite}
+@keyframes shimmer{from{background-position:-150vw 0}to{background-position:150vw 0}}
+@keyframes breathe{50%{filter:brightness(1.035)}}
+.skel.t{height:14px;border-radius:7px}
+.skel.t.s{width:55%}.skel.t.m{width:78%}
+
+/* ---------- 图片：懒加载 + 模糊缩略图渐进清晰 ---------- */
+.im{position:absolute;inset:0;display:block;overflow:hidden;background:var(--skeleton)}
+.im .lq{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .3s var(--ease)}
+.im .lq.on{opacity:1}
+.im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s var(--ease)}
+.im img.on{opacity:1}
+.im.fail{background:linear-gradient(155deg,var(--surface-2) 0%,var(--surface-3) 100%)}
+.im.fail::after{content:"";position:absolute;inset:0;margin:auto;width:36%;height:36%;max-width:44px;max-height:44px;opacity:.34;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='15' rx='3'/%3E%3Cpath d='M8.5 4.5v15M15.5 4.5v15M3.5 9.5h5M3.5 14.5h5M15.5 9.5h5M15.5 14.5h5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='4.5' width='17' height='15' rx='3'/%3E%3Cpath d='M8.5 4.5v15M15.5 4.5v15M3.5 9.5h5M3.5 14.5h5M15.5 9.5h5M15.5 14.5h5'/%3E%3C/svg%3E") center/contain no-repeat;color:var(--text-3)}
+
+/* ---------- 按钮：统一圆角与质感（主色翡翠实底 / 次级浅卡描边 / 柔和危险态） ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 18px;border-radius:10px;background:var(--surface);color:var(--text);font-weight:600;font-size:14px;white-space:nowrap;border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.04);transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .12s}
+.btn .icon{font-size:16px}
+.btn.primary{background:var(--primary);color:var(--primary-ink);border-color:transparent;box-shadow:0 2px 10px -2px color-mix(in srgb,var(--primary) 34%,transparent)}
+.btn.ghost{background:var(--fill);border-color:transparent;box-shadow:none}
+.btn.glass{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22);box-shadow:none;backdrop-filter:blur(10px)}
+.btn.icon-only{width:34px;min-width:34px;height:34px;padding:0;border-radius:9px}
+.btn.lg{height:46px;padding:0 24px;font-size:15px;border-radius:12px}
+.btn.round{width:46px;padding:0;border-radius:999px}
+@media (hover:hover){
+  .btn:hover:not(:disabled){background:var(--fill-2);border-color:var(--text-4)}
+  .btn.primary:hover:not(:disabled){background:var(--primary-hover);color:var(--primary-ink);border-color:transparent;box-shadow:0 6px 16px -4px color-mix(in srgb,var(--primary) 42%,transparent)}
+  .btn.ghost:hover:not(:disabled){background:var(--fill-3);border-color:transparent}
+  .btn.glass:hover:not(:disabled){background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.32)}
+}
+.btn:active:not(:disabled){transform:scale(.97)}
+
+/* ---------- 提示条 ---------- */
+#toast{position:fixed;left:50%;top:18px;z-index:9999;transform:translate(-50%,-160%);padding:10px 20px;border-radius:999px;background:var(--glass-strong);color:var(--text);font-weight:600;font-size:14.5px;box-shadow:var(--shadow-2),var(--ring);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);transition:transform .55s var(--ease-spring);max-width:min(90vw,520px);text-align:center;pointer-events:none}
+#toast.on{transform:translate(-50%,0)}
+
+/* ---------- 登录：带轻柔遮罩的浮层卡片 ---------- */
+.login{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.18);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.login .panel{position:absolute;right:var(--gut,40px);top:calc(var(--nav,68px) - 6px);width:360px;padding:28px 26px 24px;border-radius:16px;background:var(--glass-strong);box-shadow:var(--shadow-3),0 0 0 1px var(--sep);backdrop-filter:blur(44px) saturate(1.9);-webkit-backdrop-filter:blur(44px) saturate(1.9);text-align:center;transform-origin:top right;animation:popL .55s var(--ease-spring) both}
+@keyframes popL{from{opacity:0;transform:translateY(-8px) scale(.92)}}
+.login.out .panel{animation:popOut .24s var(--ease) both}
+@keyframes popOut{to{opacity:0;transform:translateY(-6px) scale(.95)}}
+.login .lclose{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--fill);color:var(--text-2);display:grid;place-items:center;font-size:14px;transition:background .2s,transform .3s var(--ease-spring)}
+.login .lclose:hover{background:var(--fill-3);transform:rotate(90deg)}
+.login .logo{width:46px;height:46px;margin:0 auto 10px;border-radius:12px}
+.login h1{font-size:18px;font-weight:700;letter-spacing:.2px;margin:0}
+.login p{color:var(--text-3);margin-top:6px;font-size:13px;line-height:1.55}
+.login .qr{position:relative;width:192px;height:192px;margin:16px auto 12px;border-radius:18px;background:#fff;padding:12px;border:1px solid var(--sep)}
+.login .qr img{position:relative;width:100%;height:100%;image-rendering:pixelated}
+.login .qr .qr-skeleton{position:absolute;inset:12px;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#f4f5f4;color:#d7d9d7}
+.login .qr .qr-skeleton[hidden]{display:none}
+.login .qr .qr-skeleton svg{width:100%;height:100%;padding:12px;fill:currentColor}
+.login .qr .qr-skeleton:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.8) 48%,transparent 68%);transform:translateX(-100%);animation:qrShimmer 1.45s ease-in-out infinite}
+@keyframes qrShimmer{to{transform:translateX(100%)}}
+.login .qr .veil{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#222;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}
+.login .qr .veil.on{opacity:1;pointer-events:auto}
+.login .hint{min-height:20px;margin-top:12px;font-size:13px;line-height:1.55;font-weight:500;color:var(--danger)}
+.login .hint:empty{display:none}
+.login .hint.ok{color:var(--primary-text)}
+.login .qr-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;margin-top:6px}
+.login .count{font-size:12.5px;color:var(--text-3)}
+.login .qr-refresh{flex:none;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 12px;border-radius:999px;background:var(--fill-2);box-shadow:var(--ring);color:var(--text-2);font-size:12.5px;font-weight:500;transition:background .18s,color .18s,box-shadow .18s,transform .15s}
+.login .qr-refresh .icon{font-size:13px;transition:transform .35s var(--ease)}
+.login .qr-refresh:hover:not(:disabled){background:var(--primary-soft);box-shadow:inset 0 0 0 1px var(--primary);color:var(--primary-text)}
+.login .qr-refresh:hover:not(:disabled) .icon{transform:rotate(90deg)}
+.login .qr-refresh:active:not(:disabled){transform:scale(.96)}
+.login .qr-refresh:disabled{cursor:wait;opacity:.55}
+.login .qr-refresh:disabled .icon{animation:qrSpin .85s linear infinite}
+@keyframes qrSpin{to{transform:rotate(360deg)}}
+.login .ltabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 10px;padding:3px;border-radius:10px;background:var(--fill)}
+.login .ltabs button{display:inline-flex;align-items:center;justify-content:center;height:32px;border-radius:7px;font-size:13px;font-weight:500;color:var(--text-3);transition:background .16s,color .16s}
+.login .ltabs button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.login .lform{display:flex;flex-direction:column;gap:12px;margin:16px 0 4px;text-align:left}
+.login .lrow{display:flex;align-items:stretch;gap:8px}
+.login .lfield{width:100%;min-width:0;height:42px;padding:0 13px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;outline:0;transition:border-color .16s,box-shadow .16s,background .16s}
+.login .lfield::placeholder{color:var(--text-3)}
+.login .lfield:focus{border-color:var(--primary);background:var(--surface);box-shadow:0 0 0 3px var(--primary-soft)}
+.login .lbtn{display:inline-flex;align-items:center;justify-content:center;text-align:center;height:42px;padding:0 15px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13.5px;font-weight:600;white-space:nowrap;flex:none;transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .12s}
+.login .lbtn:hover:not(:disabled){background:var(--fill-2);border-color:var(--text-4)}
+.login .lbtn.primary{width:100%;border-color:transparent;background:var(--primary);color:var(--primary-ink);box-shadow:0 2px 10px -2px color-mix(in srgb,var(--primary) 34%,transparent)}
+.login .lbtn.primary:hover:not(:disabled){background:var(--primary-hover);color:var(--primary-ink);border-color:transparent;box-shadow:0 6px 16px -4px color-mix(in srgb,var(--primary) 42%,transparent)}
+.login .lbtn:active:not(:disabled){transform:scale(.98)}
+.login .lbtn:disabled{opacity:.5;cursor:not-allowed}
+.login .lmfa{margin-top:14px;padding:16px;border-radius:12px;border:1px solid var(--sep);background:var(--surface-2);display:flex;flex-direction:column;gap:10px;text-align:left}
+.login .lmfa-hd{font-size:15px;font-weight:700;color:var(--text)}
+.login .lmfa-tip{margin:0;font-size:12.5px;color:var(--text-3);line-height:1.55;text-align:left}
+.login .lmfa-rows{display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}
+.login .lmfa-row{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--sep)}
+.login .lmfa-row span{font-size:11.5px;font-weight:600;color:var(--text-3)}
+.login .lmfa-row code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;font-weight:700;color:var(--text);word-break:break-all;user-select:all}
+
