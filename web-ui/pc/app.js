@@ -2969,10 +2969,7 @@
             '<div class="cm-backdrop"><aside class="cmp" role="dialog" aria-modal="true" aria-label="评论"><div class="dh"><b class="dtitle">评论</b><span class="cm-total"></span><button class="cbtn plain" data-a="cm" title="关闭" aria-label="关闭">' + ic('close') + '</button></div><div class="cmb"></div><div class="cm-replyto" hidden><span></span><button type="button" data-cm-cancelreply title="取消回复" aria-label="取消回复">' + ic('close') + '</button></div><div class="cm-attach" hidden></div><div class="cm-emoji" hidden><div class="emoji-head"><b>表情</b><button type="button" class="emoji-close" data-cm-emoji-close title="关闭" aria-label="关闭">' + ic('close') + '</button></div><div class="emoji-grid"></div></div><form class="cm-form" autocomplete="off"><button type="button" class="cm-tool" data-cm-emoji title="表情" aria-label="表情">' + ic('emoji') + '</button><button type="button" class="cm-tool" data-cm-img title="图片" aria-label="图片">' + ic('image') + '</button><div class="inpwrap"><div class="cm-inp richinp is-empty" contenteditable="true" role="textbox" spellcheck="false" data-ph="写评论…" aria-label="写评论"></div></div><button class="cm-sub" type="submit">发送</button></form><input type="file" class="cm-file" accept="image/*" hidden><div class="cm-viewer" hidden><button type="button" class="cm-viewer-close" data-cm-viewer-close title="关闭预览" aria-label="关闭预览">' + ic('close') + '</button><img alt=""></div></aside></div>';
     el.classList.toggle('dock-on', dockOn);
     var stage = $('.stage', el), v = null, db = $('.db', el);
-    var dm = new LV.Danmaku($('.dml', el), {
-      isLoggedIn: function () { return !!LV.loggedIn; },
-      onRequireLogin: function () { showLogin(function () { syncDmSendUI(); }, { from: 'dm', anchor: $('.dm-send', el) }); }
-    });
+    var dm = new LV.Danmaku($('.dml', el));
     var gpuFx = LV.GpuVideoFX ? new LV.GpuVideoFX(stage, {
       onFallback: function (nextSr, msg) {
         LV.set('superRes', nextSr || 'fsr');
