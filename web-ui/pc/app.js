@@ -1663,7 +1663,7 @@
         var list = pick(r) || []; data[k] = list; err[k] = null; limited[k] = k === 'history' ? list.length >= 300 : k === 'reserve' ? !!r.limited : false;
         uncertain[k] = k === 'reserve' && !!r.partial;
         if (k === 'history') { ++historyRequest; hist = mergeRecentHistory(list); historyLoaded = true; data[k] = hist; }
-        if (k === 'fav') { favIds.clear(); list.forEach(function (c) { setFavCache(c.seriesId || c.id, true); }); favIdsLoaded = true; }
+        if (k === 'fav') { favIds.clear(); list.forEach(function (c) { setFavCache(c.seriesId || c.id, true); });  }
         remember(list.map(function (c) { return { id: c.seriesId, title: c.title, cover: c.cover, episodes: c.episodeCount }; }));
       }, function (e) { err[k] = e.message; }).then(function () { if (!root.isConnected) return; drawHeadState(); if (cur === k) draw(); });
     }
@@ -3303,8 +3303,8 @@
         try {
           var res = await api(reply ? '/api/comments/reply' : '/api/comments/send', { body: payload });
           var newId = (res && (res.id || res.reply_id || res.comment_id)) || ('local_' + Date.now());
-          var myName = (me && me.profile && me.profile.name) || (me && me.user && (me.user.name || me.user.nickname)) || '我';
-          var myAvatar = (me && me.profile && me.profile.avatar) || (me && me.user && me.user.avatar) || '';
+          var myName = '我';
+          var myAvatar = '';
           var newItem = Object.assign({
             id: newId,
             text: text,
