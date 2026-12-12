@@ -5,24 +5,12 @@
   var view = $('#view'), nav = $('#nav'), navbg = $('#navbg');
   var hist = [], cache = {}, cleanups = [];
   var recentPlayback = new Map(), historyRequest = 0, historyLoaded = false;
-  var favIds = new Set(), favIdsLoaded = false, favIdsPending = null;
-  function clearFavCache() { favIds.clear(); favIdsLoaded = false; favIdsPending = null; }
+  var favIds = new Set();
+  function clearFavCache() { favIds.clear(); }
   function setFavCache(id, on) {
     if (!id) return;
     var k = String(id);
     if (on) favIds.add(k); else favIds.delete(k);
-  }
-  function ensureFavIds(force) {
-    if (favIdsLoaded && !force) return Promise.resolve(favIds);
-    if (favIdsLoaded && !force) return Promise.resolve(favIds);
-    if (favIdsPending && !force) return favIdsPending;
-    favIdsPending = api('/api/favorites').then(function (r) {
-      favIds.clear();
-      ((r && r.items) || []).forEach(function (c) { setFavCache(c.seriesId || c.id, true); });
-      favIdsLoaded = true;
-      return favIds;
-    }).catch(function () { return favIds; }).then(function (s) { favIdsPending = null; return s; });
-    return favIdsPending;
   }
   var TTL = 90 * 1000, BOARDS = null;
   var memo = {}, pendingRestore = 0, navFresh = false, curRoute = '', hasHero = false;
@@ -1457,7 +1445,7 @@
     if (stripBase(location.pathname) !== '/detail/' + id) return;
     var d = r.detail, prog = latestProgress(id, r.progress), fav = !!r.favorite, cur = prog ? prog.episodeIndex : -1, n = d.episodes.length;
     d.favorite = fav;
-    if (LV.loggedIn) setFavCache(id, fav);
+    setFavCache(id, fav);
     if (n === 0) { if (hops > 0) window.history.back(); else go('/'); setTimeout(function () { soonPopup(id); }, 60); return; }   // 未上线：弹出追更提示，不进详情
     remember([{ id: id, title: d.title, cover: d.cover, episodes: d.count || n, intro: d.intro, plays: d.plays, category: d.category }]);
     title(d.title);
@@ -1794,7 +1782,7 @@
   async function removeItem(x) {
     var c = x.closest('[data-id],[data-cw]'), id = c.dataset.id || c.dataset.cw, isHist = x.dataset.x === 'history', t = x.dataset.t || '';
     // 删除记录 / 取消收藏都要二次确认（和取消追更一样）
-    var ok = await confirmBox(isHist ? '删除这条观看记录？' : '取消收藏？', (t ? '《' + t + '》' : '') + (isHist ? (!LV.loggedIn ? '将从本地观看历史中删除。' : '将从本机观看历史中删除。') : '将从本机收藏中移除。'), isHist ? '删除' : '取消收藏', true);
+    var ok = await confirmBox(isHist ? '删除这条观看记录？' : '取消收藏？', (t ? '《' + t + '》' : '') + (isHist ? '将从本机观看历史中删除。' : '将从本机收藏中移除。'), isHist ? '删除' : '取消收藏', true);
     if (!ok) return;
     try {
       if (isHist) await api('/api/history/delete', { body: { id: id } }); else { await api('/api/favorite', { body: { id: id, add: false } }); setFavCache(id, false); }
