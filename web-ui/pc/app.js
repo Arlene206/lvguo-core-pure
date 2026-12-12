@@ -288,12 +288,6 @@
   function closeMenu() { var m = $('.menu'); if (m) m.remove(); }
   var acctBtn = $('#acct');
   if (acctBtn) acctBtn.onclick = function (e) { e.stopPropagation(); LV.toast('当前为匿名模式，个人数据仅保存在本机'); };
-  async function logout() {
-    if (!(await confirmBox('退出登录？', '退出后需重新登录红果账号。', '退出登录', true))) return;
-    try { await api('/api/logout', { body: {} }); } catch (e) {}
-    persist('me', { loggedIn: false }, 7 * 86400e3); persist('hist', [], 7 * 86400e3);
-    location.reload();
-  }
   document.addEventListener('keydown', function (e) {
     if (isStandalonePlay()) return;
     if ((e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !PL) {
@@ -2504,7 +2498,6 @@
           LV.toast('当前环境不支持剪贴板写入');
         }
       }
-      else if (e.target.closest('[data-out]')) logout();
       else if (e.target.closest('[data-login]')) showLogin(function () { route(); });
     });
     root.addEventListener('input', function (e) { var r = e.target.closest('[data-rg]'); if (r) { var k = r.dataset.rg; LV.set(k, +r.value); fill(r); var lab = $('[data-rv="' + k + '"]', root); if (lab) lab.textContent = k === 'dmSpeed' ? (+r.value).toFixed(1) + 'x' : ((k === 'skipIntro' || k === 'skipOutro') ? secFmt(+r.value) : Math.round(r.value * 100) + '%'); } });
