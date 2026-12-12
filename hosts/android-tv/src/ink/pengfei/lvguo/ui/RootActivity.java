@@ -78,7 +78,6 @@ public class RootActivity extends ink.pengfei.lvguo.PlaybackHostActivity {
     private Runnable mRestoreOverlayPosition;
     private android.app.Dialog mExitDialog;
     private boolean startupFrameDrawn;
-    private boolean loginPromptChecked;
 
     // ------------------------------------------------------------ 生命周期
 
@@ -115,7 +114,6 @@ public class RootActivity extends ink.pengfei.lvguo.PlaybackHostActivity {
         if(toFeed){
             // 进阶开关变更后的重建：直接回到刷剧层，用新的 surface 类型重建内嵌播放器。
             switchTab(TAB_FEED,true);
-            loginPromptChecked=true;
         }else{
             switchTab(TAB_HOME,true);
             focusNav(TAB_HOME);
@@ -123,16 +121,11 @@ public class RootActivity extends ink.pengfei.lvguo.PlaybackHostActivity {
             mPages[TAB_HOME].focusFirst();
         }
         reportStartupDrawn();
-        if(!toFeed)maybeShowLoginPrompt();
         // 启动续播：上次没看完的剧（弹窗询问 / 直接续播 / 不提示，见设置 → 播放）
         // 强制休息结束回到首页时不续播（需求：休息结束不自动恢复之前的视频）
         if(!getIntent().getBooleanExtra(ink.pengfei.lvguo.care.RestActivity.EXTRA_AFTER_REST,false))
             mRoot.post(()->ink.pengfei.lvguo.ui.widget.ResumePrompt.afterHistoryReady(this,
                     ()->mResumed && mCur==TAB_HOME && !isOverlayOpen() && !ink.pengfei.lvguo.care.RestMode.isResting()));
-    }
-
-    private void maybeShowLoginPrompt(){
-        // Anonymous edition: never prompt for account login.
     }
 
     /** 首页首帧真正上屏时通知启动页；之前已出过画（进程还活着）时 onResume 直接放行。 */
@@ -176,17 +169,13 @@ public class RootActivity extends ink.pengfei.lvguo.PlaybackHostActivity {
         if(ink.pengfei.lvguo.care.RestMode.enforce(this))return;
         if(startupFrameDrawn)StartupGate.drawn();
         restWatch.run();
-        maybeShowLoginPrompt();
         // 播放器会把全局调色板强制成深色；返回后恢复 App 选定的主题，后续新建的视图才一致。
         Ui.applyTheme(this);
         for (NavItem it : mNavItems) paintNav(it, it.index == navIndex(mCur));
         if (mCur >= 0 && mCur < mPages.length && mPages[mCur] != null && mCur != TAB_FEED) mPages[mCur].onShow();
         if (mDetail != null && mDetail.root != null && mDetail.root.getParent() != null) mDetail.onShow();
-        // Anonymous edition: no account session renewal is required.
-        if(ink.pengfei.lvguo.net.Session.loggedIn()){
-            ink.pengfei.lvguo.net.LibrarySync.keepAliveIfStale();
-            ink.pengfei.lvguo.net.LibrarySync.pull();
-        }
+        // Refresh the device-local Core library on every return to the app.
+        ink.pengfei.lvguo.net.LibrarySync.pull();
         // 检查更新：打开首页同时检查安装包升级与单文件 Core 热更新（均在后台执行，不阻塞首帧）
         try{getWindow().getDecorView().post(()->{
             try{
