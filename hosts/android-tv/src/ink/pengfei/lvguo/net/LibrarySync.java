@@ -73,7 +73,7 @@ public final class LibrarySync implements Store.Sync {
     }
 
     public static void flushProgress() {
-        // Core 每次接收 progress.report 时即已在本机落盘，不执行云端同步。
+        // Core 每次接收 progress.report 时即已在本机落盘
     }
 
     public static synchronized String historyClearStatus(long id) {
@@ -84,11 +84,24 @@ public final class LibrarySync implements Store.Sync {
         boolean ok = false;
         long gen = Session.generation();
         try {
-            // 匿名版只在本机 Core 与宿主 Store 之间合并数据，不访问账号云端。
+            // Merge the two device-local stores; never access account cloud endpoints.
             List<Account.Entry> hist = Account.history(120);
             Store.replaceFromCloudIfCurrent("history", hist, gen);
             List<Account.Entry> favs = Account.favorites();
             Store.replaceFromCloudIfCurrent("fav", favs, gen);
+            // Migrate legacy Android-local entries into Core's encrypted local library.
+            for (Store.Item item : Store.favorites()) {
+                if (item != null && item.seriesId != null && !item.seriesId.isEmpty()) {
+                    Account.setFavorite(item.seriesId, true, item.title, item.cover);
+                }
+            }
+            for (Store.Item item : Store.history()) {
+                if (item != null && item.seriesId != null && !item.seriesId.isEmpty()
+                        && item.vid != null && !item.vid.isEmpty()) {
+                    Account.reportHistory(item.seriesId, item.title, item.vid, Math.max(0, item.episodeIndex),
+                            item.cover, Math.max(0, item.episodeCount), Math.max(0, item.positionMs));
+                }
+            }
             ok = true;
         } catch (Throwable ignored) {}
 
@@ -108,7 +121,10 @@ public final class LibrarySync implements Store.Sync {
     public void favorite(String seriesId, boolean add) {
         SYNC_POOL.execute(() -> {
             try {
-                Store.Item item = Store.watched(seriesId);
+                Store.Item item = null;
+                for (Store.Item candidate : Store.favorites()) {
+                    if (candidate != null && seriesId.equals(candidate.seriesId)) { item = candidate; break; }
+                }
                 Account.setFavorite(seriesId, add,
                         item == null ? "" : item.title,
                         item == null ? "" : item.cover);

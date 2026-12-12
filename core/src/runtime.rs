@@ -489,15 +489,11 @@ impl AppCore {
             "creator.works" => self.act_creator_works(acct, &params).await,
             "creator.profile" => self.act_creator_profile(acct, &params).await,
             "comments" => self.act_comments(sid, acct, &params).await,
-            "comments.send" => self.act_comment_send(sid, acct, &params).await,
-            "comments.like" => self.act_comment_like(acct, &params).await,
-            "comments.delete" => self.act_comment_delete(acct, &params).await,
-            "comments.reply" => self.act_comment_reply(sid, acct, &params).await,
-            "comments.upload" => self.act_comment_upload(acct, &params).await,
             "comments.replies" => self.act_comment_replies(sid, acct, &params).await,
             "danmaku" | "danmaku.list" => self.act_danmaku(sid, acct, &params).await,
-            "danmaku.send" => self.act_danmaku_send(sid, acct, &params).await,
-            "danmaku.like" => self.act_danmaku_like(acct, &params).await,
+            "comments.send" | "comments.like" | "comments.delete" | "comments.reply" |
+            "comments.upload" | "danmaku.send" | "danmaku.like" =>
+                Err("匿名版不提供需要用户账号的评论、弹幕互动功能".into()),
             "play" => self.act_play(&params).await,
             "share.resolve" => self.act_share_resolve(&params).await,
             "dns.probe" => self.act_dns_probe(&params).await,

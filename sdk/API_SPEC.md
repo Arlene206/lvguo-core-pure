@@ -40,7 +40,7 @@ The local follow-up list stores series metadata on the device. Release detection
 
 ## 二、Core Actions 总表
 
-> **无邀请码 / 无强制登录**：浏览、榜单、分类筛选、搜索、详情、分季、评论与 1080p/720p 在线播放/下载全部默认直接可用；登录仅用于云端同步个人收藏、观看历史与预约提醒。
+> **匿名优先**：浏览、榜单、分类筛选、搜索、详情、分季、评论/弹幕读取与在线播放均可直接使用；个人收藏、观看历史、进度与追更只保存在本地。需要用户账号的登录、评论/弹幕写入和点赞功能在纯净版中关闭。
 
 ### 基础信息
 | Action | 参数 | 返回说明 |
@@ -59,29 +59,20 @@ The local follow-up list stores series metadata on the device. Release detection
 | `category.list` | `{"type":"all","board":"...","selected":{},"offset":0,"session":""}` | 多维组合筛选列表 |
 | `search` | `{"q":"关键词","page":1}` | 在线搜索（支持剧名/演员） |
 | `suggest` | `{"q":"关键词"}` | 搜索联想词 |
-| `detail` | `{"id":"seriesId","lite":false}` | 剧集详情、全集列表、演职员、分季标记及本地/云端进度 |
+| `detail` | `{"id":"seriesId","lite":false}` | 剧集详情、全集列表、演职员、分季标记及本地进度 |
 | `seasons` | `{"id":"seriesId","quick":false}` | 同专辑多季列表 |
 | `comments` | `{"id":"seriesId","vid":"epVid","offset":0}` | 剧评与分集评论 |
 | `danmaku` | `{"id":"seriesId","vid":"epVid","startMs":0,"durationMs":0,"count":90,"cursor":"","all":true}` | 原生时间轴弹幕查询（仅含官方弹幕、不混入评论，含 `offsetMs`、`likes`、`plusOnes`、`liked`、`isMine`；未传 `cursor` 时默认 `all:true` 返回多高配额设备合并后的全集，上层自行控制渲染密度；传 `all:false` 或 `cursor` 可单窗分页） |
-| `danmaku.send` | `{"id":"seriesId","vid":"epVid","text":"弹幕内容","offsetMs":12500,"color":"#FFFFFF","mode":"scroll"}` | 发送带时间轴位置的弹幕（需登录） |
-| `danmaku.like` | `{"commentId":"...","liked":true}` | 弹幕点赞 / 取消点赞（需登录） |
+| `danmaku.send` | — | 纯净版关闭：写入弹幕需要用户账号 |
+| `danmaku.like` | — | 纯净版关闭：点赞需要用户账号 |
 | `play` | `{"vid":"epVid","q":"1080p","fresh":false,"prefetch":false}` | 清晰度列表、分辨率与本地解密流地址 `mediaUrl` |
 | `share.resolve` | `{"q":"分享文案或短链"}` | 解析红果分享口令、短链或网页链接，返回 `bookId`、`itemId`、`resolvedUrl` |
 
-### 可选账号同步
-| Action | 主要参数 | 返回说明 |
-| --- | --- | --- |
-| `me` | `{}` | 返回 `loggedIn` 与 `profile` / `daysLeft` |
-| `login.qr.start` | `{}` | 获取扫码登录二维码 Base64 与轮询 `token` |
-| `login.qr.poll` | `{"token":"..."}` | 轮询扫码状态（`waiting`/`scanned`/`confirmed`/`expired`/`canceled`） |
-| `login.phone.send` | `{"phone":"138...","sessionId":""}` | 发送短信验证码 |
-| `login.phone.login` | `{"sessionId":"...","code":"123456"}` | 短信登录（需要二次验证时返回 `status:"mfa"`） |
-| `login.phone.verify` | `{"sessionId":"..."}` | 查询并确认风控上行短信 |
-| `logout` | `{}` | 登出并清空会话 |
-| `history.list` / `history.delete` | `limit` / `seriesId` | 观看历史读取（优先云端，未登录走本地缓存）与删除 |
-| `favorites.list` / `favorite.set` | `seriesId`, `add` | 云端收藏读写（需已登录） |
-| `reservations.list` / `reservation.set` | `online`, `seriesId`, `add` | 在线/待上线预约读写 |
-| `progress.report` | `seriesId`, `vid`, `index`, `positionMs`, `title`, `cover`, `episodeCount` | 本地与云端播放进度上报 |
+### 匿名版关闭的账号功能
+
+以下 action 在纯净版中不提供或返回匿名模式错误：`login.qr.start`、`login.qr.poll`、`login.phone.send`、`login.phone.login`、`login.phone.verify`、`logout`、`comments.send`、`comments.like`、`comments.delete`、`comments.reply`、`comments.upload`、`danmaku.send`、`danmaku.like`。
+
+`me` 始终返回 `loggedIn:false` 与 `anonymous:true`。设备注册、请求签名与播放授权仍由 Core 内部保留，不代表用户账号登录。
 
 ### 多线程断点下载（PC / 原生宿主）
 | Action | 主要参数 | 返回说明 |
