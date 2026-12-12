@@ -1,11 +1,11 @@
 package ink.pengfei.lvguo.store;
 
-/** Resolves a local pending play against the same series in cloud history. */
+/** Resolves the Android local mirror against the Core device-local history snapshot. */
 final class HistoryConflict {
     private HistoryConflict() { }
 
-    static boolean keepPending(boolean pending, long localTime, long cloudTime) {
-        return pending && localTime >= cloudTime;
+    static boolean keepLocal(long localTime, long coreTime) {
+        return localTime > 0 && localTime >= coreTime;
     }
 
     static boolean deletedAfterLocal(long localTime, long deletedTime) {
