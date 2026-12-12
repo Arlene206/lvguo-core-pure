@@ -467,7 +467,7 @@ public class MePage extends Page {
             if (n++ >= ROW_MAX) { reserveRow.add(reservationMore(online ? "追更清单 · 已上线" : "追更清单 · 待上线", items)); break; }
             PosterCard card = new PosterCard(ctx, series(e.seriesId, e.title, e.cover, e.vid), Ui.CARD_W, Ui.CARD_H);
             if (online) {
-                card.setBadge(e.time > 0 ? date(e.time) + " 上线" : "已上线");
+                card.setBadge(e.publishText != null && !e.publishText.isEmpty() ? e.publishText : (e.time > 0 ? date(e.time) + " 上线" : "已上线"));
                 card.setOnClickListener(v -> host.openDetail(series(e.seriesId, e.title, e.cover, e.vid)));
             } else {
                 // 待上线：有官方文案用文案，有时间写时间，都没有就只写「待上线」；点卡进详情（那里可查看 / 取消追更，取消需确认）
