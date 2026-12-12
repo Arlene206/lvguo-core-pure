@@ -85,12 +85,12 @@ public final class LibrarySync implements Store.Sync {
         boolean ok = false;
         long gen = Session.generation();
         try {
-            // Merge the two device-local stores; never access account cloud endpoints.
+            // Merge Android's device-local cache with the Core device-local encrypted library.
             List<Account.Entry> hist = Account.history(120);
             Store.replaceFromCloudIfCurrent("history", hist, gen);
             List<Account.Entry> favs = Account.favorites();
             Store.replaceFromCloudIfCurrent("fav", favs, gen);
-            // Migrate legacy Android-local entries into Core's encrypted local library.
+            // Migrate any legacy Android-only entries into Core's encrypted local library.
             for (Store.Item item : Store.favorites()) {
                 if (item != null && item.seriesId != null && !item.seriesId.isEmpty()) {
                     Account.setFavorite(item.seriesId, true, item.title, item.cover);
