@@ -1722,9 +1722,12 @@ impl AppCore {
     }
 
     async fn act_reservations_check(&self, acct: &Arc<Account>) -> Result<Value, String> {
-        let pending = acct.local_reservations(false);
+        // Keep checking both pending and already-released titles so later episodes
+        // are detected too; a one-time move to the "online" tab must not stop follow-up.
+        let mut followups = acct.local_reservations(false);
+        followups.extend(acct.local_reservations(true));
         let mut updated = Vec::new();
-        for mut row in pending {
+        for mut row in followups {
             // Public detail lookup uses device signing, not a user account cookie.
             if let Ok(detail) = self.content.detail("", &row.series_id).await {
                 let episode_count = detail.episodes.len() as i32;
