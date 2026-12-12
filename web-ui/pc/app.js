@@ -13,7 +13,7 @@
     if (on) favIds.add(k); else favIds.delete(k);
   }
   function ensureFavIds(force) {
-    if (!LV.loggedIn) { clearFavCache(); return Promise.resolve(favIds); }
+    if (favIdsLoaded && !force) return Promise.resolve(favIds);
     if (favIdsLoaded && !force) return Promise.resolve(favIds);
     if (favIdsPending && !force) return favIdsPending;
     favIdsPending = api('/api/favorites').then(function (r) {
@@ -280,26 +280,14 @@
   function renderAcct() {
     var b = $('#acct');
     if (!b) return;
-    if (LV.loggedIn && me.profile) {
-      var p = me.profile;
-      b.innerHTML = '<span class="sb-av">' + (p.avatar ? LV.img(p.avatar, '', 120, true) : '') + '<em>' + esc((p.name || '绿')[0]) + '</em></span>' +
-        '<span class="sb-meta"><b>' + esc(p.name || '红果用户') + '</b><small>' + (me.daysLeft >= 0 ? '有效期 ' + me.daysLeft + ' 天' : '已登录 · 数据同步中') + '</small></span>' +
-        '<span class="sb-act danger">退出</span>';
-      b.title = (p.name || '账号') + ' · 点击退出登录';
-    } else {
-      b.innerHTML = '<span class="sb-av guest">' + ic('user') + '</span>' +
-        '<span class="sb-meta"><b>未登录</b><small>登录以同步数据</small></span>' +
-        '<span class="sb-act primary">登录</span>';
-      b.title = '登录（可选）';
-    }
+    b.innerHTML = '<span class="sb-av guest">' + ic('user') + '</span>' +
+      '<span class="sb-meta"><b>匿名模式</b><small>收藏、历史与追更仅保存在本机</small></span>' +
+      '<span class="sb-act">本地</span>';
+    b.title = '匿名模式 · 本地数据';
   }
   function closeMenu() { var m = $('.menu'); if (m) m.remove(); }
   var acctBtn = $('#acct');
-  if (acctBtn) acctBtn.onclick = function (e) {
-    e.stopPropagation();
-    if (!LV.loggedIn) return showLogin();
-    logout();
-  };
+  if (acctBtn) acctBtn.onclick = function (e) { e.stopPropagation(); LV.toast('当前为匿名模式，个人数据仅保存在本机'); };
   async function logout() {
     if (!(await confirmBox('退出登录？', '退出后需重新登录红果账号。', '退出登录', true))) return;
     try { await api('/api/logout', { body: {} }); } catch (e) {}
@@ -1485,8 +1473,8 @@
     var rv = r.reservation || null, reserved = !!r.reserved;
     var when = rv ? (rv.publishText || (rv.time ? LV.day(rv.time) + ' 上线' : '')) : '';
     function resvBtn() { return reserved
-      ? '<button class="btn lg resv on" data-act="resv">' + ic('check') + '<span>已预约</span></button>'
-      : '<button class="btn primary lg resv" data-act="resv">' + ic('bell') + '<span>预约</span></button>'; }
+      ? '<button class="btn lg resv on" data-act="resv">' + ic('check') + '<span>追更中</span></button>'
+      : '<button class="btn primary lg resv" data-act="resv">' + ic('bell') + '<span>加入追更</span></button>'; }
     var authorRowHtml = '';
     if (d.author) {
       authorRowHtml = '<div class="dcast"><span class="dcast-label">原著作者</span>' +
@@ -1532,11 +1520,7 @@
         return (add ? Promise.resolve(true) : confirmBox('取消预约？', '《' + d.title + '》上线后将不再提醒。', '取消预约', true)).then(function (ok) {
           if (!ok) return;
           a.disabled = true;
-          return api('/api/reservation', { body: {
-            id: id, add: add, title: d.title, cover: d.cover,
-            episodeCount: d.count || 0, desc: d.intro || '',
-            publishText: d.publishText || '', time: d.publishTime || 0
-          } }).then(function () {
+          return api('/api/reservation', { body: { id: id, add: add, title: d.title, cover: d.cover, episodeCount: d.count || 0, desc: d.intro || '' } }).then(function () {
             reserved = add; a.outerHTML = resvBtn();
             LV.toast(add ? '已加入本地追更' : '已取消本地追更');
           }, function (er) { a.disabled = false; LV.toast(er.message); });
@@ -1642,11 +1626,11 @@
     };
     var cur = META[kind] ? kind : 'history', meta = META[cur];
     title(meta.title);
-    var guest = !LV.loggedIn, data = {}, err = {}, limited = {}, uncertain = {}, inf = null;
+    var guest = false, data = {}, err = {}, limited = {}, uncertain = {}, inf = null;
     function descText() {
-      if (cur === 'history') return guest ? '观看记录保存在本机，登录后可云端跨设备同步' : '云端同步最近观看进度，点击卡片即可从断点续播';
-      if (cur === 'fav') return guest ? '登录后可查看与同步你在红果账号收藏的全部短剧' : '你收藏的短剧与追剧列表，点击封面继续观看';
-      return guest ? '登录后可管理即将上线的新剧预约与上线提醒' : '已预约的待上线新剧，上线后将在此标亮提示';
+      if (cur === 'history') return '观看记录与播放进度保存在本机，点击卡片即可断点续播';
+      if (cur === 'fav') return '本机收藏列表，不需要账号或云端同步';
+      return '本地追更列表；应用运行期间会检查是否有新剧集';
     }
     function headActions() {
       var h = '';
@@ -1654,10 +1638,9 @@
         var doneCnt = (data.history || []).filter(isCompletedItem).length;
         if (doneCnt > 0) h += '<button class="btn" type="button" data-clear-done-hist>' + ic('check') + '清空已看完 (' + doneCnt + ')</button>';
         if (data.history && data.history.length) h += '<button class="btn" type="button" data-clear-all-hist>' + ic('trash') + '清空记录</button>';
-        if (guest) h += '<button class="btn primary" type="button" data-login>' + ic('user') + '登录同步</button>';
+        h += '<button class="btn" type="button" data-mine-refresh>' + ic('refresh') + '刷新</button>';
       } else {
-        if (guest) h += '<button class="btn primary" type="button" data-login>' + ic('user') + '立即登录</button>';
-        else h += '<button class="btn" type="button" data-mine-refresh>' + ic('refresh') + '刷新</button>';
+        h += '<button class="btn" type="button" data-mine-refresh>' + ic('refresh') + '刷新</button>';
       }
       return h;
     }
@@ -1684,10 +1667,7 @@
       if (inf) { inf.stop(); inf = null; }
       var mc = $('#mc', root), list = data[cur];
       drawHeadState();
-      if (guest && cur !== 'history') {
-        mc.innerHTML = empty(meta.icon, '登录后查看' + meta.title, '登录红果账号即可跨设备同步收藏与预约', '<div class="mine-empty-acts"><button class="btn primary" type="button" data-login>立即登录</button><a class="btn" href="/">去首页看看</a></div>');
-        return;
-      }
+
       if (err[cur]) { mc.innerHTML = failed(err[cur]); return; }
       if (!list) { mc.innerHTML = '<div class="grid">' + gridSk(2) + '</div>'; return; }
       if (!list.length) { mc.innerHTML = empty(meta.icon, meta.emptyTitle, meta.emptySub, '<a class="btn" href="/">去首页看看</a>'); return; }
@@ -1708,8 +1688,8 @@
     }
     function reloadCur() {
       if (cur === 'history') load('history', guest ? '/api/history' : '/api/history?fresh=1', function (r) { return r && r.items; });
-      else if (cur === 'fav' && !guest) load('fav', '/api/favorites', function (r) { return r.items; });
-      else if (cur === 'reserve' && !guest) load('reserve', '/api/reservations', function (r) { return (r.upcoming || []).concat(r.online || []); });
+      else if (cur === 'fav') load('fav', '/api/favorites', function (r) { return r.items; });
+      else if (cur === 'reserve') load('reserve', '/api/reservations', function (r) { return r.items || (r.upcoming || []).concat(r.online || []); });
       else draw();
     }
     reloadCur();
@@ -1789,7 +1769,7 @@
       if (cur === 'history' && !patchHistoryGrid(data.history)) draw();
     }
     function libraryChanged(e) {
-      if (!root.isConnected || guest) return;
+      if (!root.isConnected) return;
       if (e.detail === 'fav' && cur === 'fav') load('fav', '/api/favorites', function (r) { return r.items; });
       if (e.detail === 'reserve' && cur === 'reserve') load('reserve', '/api/reservations', function (r) { return (r.upcoming || []).concat(r.online || []); });
     }
@@ -4464,10 +4444,9 @@
         api('/api/detail', { query: { id: nxt.id } }).then(function (r3) {
           if (!PL || S.token !== tk) return;
           if (r3.reserved) return LV.toast('本季已播完 · ' + label + '已预约');
-          if (!LV.loggedIn) return LV.toast('本季已播完 · ' + label + '尚未上线');
-          confirmBox(label + '尚未上线', '预约后，上线时会出现在「我的 · 预约」。', '预约', false).then(function (ok) {
+          confirmBox(label + '尚未上线', '加入本地追更后，可在「我的 · 预约」查看。', '加入追更', false).then(function (ok) {
             if (!ok) return;
-            api('/api/reservation', { body: { id: nxt.id, add: true } }).then(function () { LV.toast('已预约' + label); }, function (er) { LV.toast(er.message); });
+            api('/api/reservation', { body: { id: nxt.id, add: true, title: label, cover: nxt.cover || '' } }).then(function () { LV.toast('已加入本地追更：' + label); }, function (er) { LV.toast(er.message); });
           });
         }).catch(function () {});
       }).catch(function () { if(PL===S&&S.token===tk){ if(fromFeed)return feedStep(1); LV.toast('下一季加载失败，请重试'); } });
@@ -4844,9 +4823,8 @@
           });
           return;
         case 'fav':
-          if (!LV.loggedIn) return showLogin(function () { if (PL === S) syncFavUI(); }, { from: 'center' });
           var nextFav = !S.fav; S.fav = nextFav; syncFavUI();
-          api('/api/favorite', { body: { id: d.id, add: nextFav } }).then(function () {
+          api('/api/favorite', { body: { id: d.id, add: nextFav, title: d.title, cover: d.cover } }).then(function () {
             setFavCache(d.id, nextFav);
             LV.toast(nextFav ? (feed ? '已加入追剧' : '已加入收藏') : (feed ? '已取消追剧' : '已取消收藏'));
           }, function (er) {
@@ -5091,11 +5069,10 @@
         (info && info.intro ? '<p>' + esc(info.intro) + '</p>' : '<p>该剧暂未上线，预约后上线第一时间提醒你观看。</p>') + '<div class="sp-acts">' + btn() + '<button class="btn lg" data-close>关闭</button></div></div>';
       $('.soonp', w).addEventListener('click', function (e) {
         var a = e.target.closest('[data-rs]'); if (!a) return;
-        if (!LV.loggedIn) { close(); return showLogin(); }
         var add = !reserved;
         (add ? Promise.resolve(true) : confirmBox('取消预约？', '《' + titleTxt + '》上线后将不再提醒。', '取消预约', true)).then(function (ok) {
           if (!ok) return; a.disabled = true;
-          api('/api/reservation', { body: { id: id, add: add } }).then(function () { reserved = add; a.outerHTML = btn(); LV.dropCache(); LV.toast(add ? '已预约' : '已取消预约'); }, function (er) { a.disabled = false; LV.toast(er.message); });
+          api('/api/reservation', { body: { id: id, add: add, title: titleTxt, cover: '' } }).then(function () { reserved = add; a.outerHTML = btn(); LV.dropCache(); LV.toast(add ? '已加入本地追更' : '已取消本地追更'); }, function (er) { a.disabled = false; LV.toast(er.message); });
         });
       });
     }
@@ -5288,7 +5265,7 @@
       cleanups.push(inf.stop);
     }
   }
-  function showLogin(then, opts) {
+  function showLogin(then, opts) { LV.toast('匿名版不提供账号登录功能，个人数据仅保存在本机'); return;
     var fs = document.fullscreenElement;
     var host = $('#auth');
     if (fs) {

@@ -471,13 +471,10 @@ impl AppCore {
             })),
 
             // ---------------- 账号与可选同步（无强制登录门槛） ----------------
-            "me" => self.act_me(acct).await,
-            "login.qr.start" => self.act_qr_start(sid).await,
-            "login.qr.poll" => self.act_qr_poll(acct, sid, &params).await,
-            "login.phone.send" => self.act_phone_send(sid, &params).await,
-            "login.phone.login" => self.act_phone_login(acct, sid, &params).await,
-            "login.phone.verify" => self.act_phone_verify(acct, sid, &params).await,
-            "logout" => self.act_logout(acct).await,
+            "me" => Ok(json!({ "loggedIn": false, "anonymous": true })),
+            "login.qr.start" | "login.qr.poll" | "login.phone.send" |
+            "login.phone.login" | "login.phone.verify" | "logout" =>
+                Err("匿名版不提供账号登录功能".into()),
 
             // ---------------- 内容浏览、解析与弹幕 ----------------
             "home" => self.act_home(acct, &params).await,
@@ -758,13 +755,7 @@ impl AppCore {
         let logged = acct.user.logged_in();
         let filter_ids = pstr(params, "filterIds");
         let (hist_res, channels, fy_res) = tokio::join!(
-            async {
-                if logged {
-                    acct.cloud_history(12).await
-                } else {
-                    Ok(acct.local_history(12))
-                }
-            },
+            async { Ok(acct.local_history(12)) },
             self.content.feed_channels(acct),
             self.content.for_you(acct, "16", 0, "", "", &filter_ids)
         );
@@ -1697,15 +1688,14 @@ impl AppCore {
     }
 
     async fn act_favorite_set(&self, acct: &Arc<Account>, params: &Value) -> Result<Value, String> {
-        let series_id = pstr(params, "seriesId");
-        let add = params["add"].as_bool().unwrap_or(true);
         let row = Entry {
-            series_id,
+            series_id: pstr(params, "seriesId"),
             title: pstr(params, "title"),
             cover: pstr(params, "cover"),
             time: now_secs() * 1000,
             ..Default::default()
         };
+        let add = params["add"].as_bool().unwrap_or(true);
         acct.set_local_favorite(row, add)?;
         Ok(json!({ "ok": true, "local": true }))
     }

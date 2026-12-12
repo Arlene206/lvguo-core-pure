@@ -733,7 +733,11 @@ async fn handle_api(req: &HttpRequest, core: &Arc<AppCore>, sid: &str) -> Result
                 .unwrap_or("")
                 .to_string();
             let add = b["add"].as_bool().unwrap_or(true);
-            core.dispatch_session(sid, "favorite.set", json!({ "seriesId": series, "add": add }))
+            core.dispatch_session(sid, "favorite.set", json!({
+                "seriesId": series, "add": add,
+                "title": b["title"].as_str().unwrap_or(""),
+                "cover": b["cover"].as_str().unwrap_or("")
+            }))
                 .await
                 .map_err(map_err)?;
             Ok((200, json!({ "ok": true, "favorite": add })))
@@ -755,7 +759,16 @@ async fn handle_api(req: &HttpRequest, core: &Arc<AppCore>, sid: &str) -> Result
                 .unwrap_or("")
                 .to_string();
             let add = b["add"].as_bool().unwrap_or(true);
-            core.dispatch_session(sid, "reservation.set", json!({ "seriesId": series, "add": add }))
+            core.dispatch_session(sid, "reservation.set", json!({
+                "seriesId": series, "add": add,
+                "title": b["title"].as_str().unwrap_or(""),
+                "cover": b["cover"].as_str().unwrap_or(""),
+                "online": b["online"].as_bool().unwrap_or(false),
+                "desc": b["desc"].as_str().unwrap_or(""),
+                "episodeCount": b["episodeCount"].as_i64().unwrap_or(0),
+                "publishText": b["publishText"].as_str().unwrap_or(""),
+                "time": b["time"].as_i64().unwrap_or(0)
+            }))
                 .await
                 .map_err(map_err)?;
             Ok((200, json!({ "ok": true, "reserved": add })))
