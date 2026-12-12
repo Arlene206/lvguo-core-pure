@@ -10,11 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 收藏 / 播放历史的本地镜像：与红果账号云端同步（见 LibrarySync），本地只做缓存，
- * 起播和列表零网络等待；没有条数上限，增删改经 Sync 钩子写回云端。
+ * Android TV 的轻量本地镜像。LibrarySync 只负责与 Core 的设备本地加密库合并，
+ * 不访问账号云端；起播与列表读取不依赖网络。
  */
 public final class Store {
-    // 收藏 / 历史都与云端同步，不再做本地条数上限（旧的 200 / 300 条限制只在纯本地存储时需要）
+    // 本地收藏 / 历史容量上限；保留足够空间，避免长时间使用后无限增长。
     public static final int HISTORY_LIMIT=100000, FAVORITE_LIMIT=100000;
     private static void trim(JSONArray rows,int limit){while(rows.length()>limit)rows.remove(0);}
     public static synchronized boolean completed(String id){
