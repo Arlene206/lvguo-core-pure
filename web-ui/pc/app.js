@@ -5058,7 +5058,6 @@
   var suppressPop = false;
 
   // ------------------------------------------------------------ 登录与启动
-  var closeLoginFn = null;
   // 二次确认弹窗：返回 Promise<boolean>。Esc / 点遮罩 / 「再想想」都算取消。
   // 未上线的剧：海报 + 上线时间 + 预约，不进详情页
   function soonPopup(id, fallback) {
@@ -5276,45 +5275,8 @@
       cleanups.push(inf.stop);
     }
   }
-  function showLogin(then, opts) { LV.toast('匿名版不提供账号登录功能，个人数据仅保存在本机'); return;
-    var fs = document.fullscreenElement;
-    var host = $('#auth');
-    if (fs) {
-      host = $('.fs-auth', fs);
-      if (!host) { host = document.createElement('div'); host.className = 'fs-auth'; fs.appendChild(host); }
-    }
-    var cleanHost = function () { if (host.id !== 'auth') setTimeout(function () { if (host.parentNode) host.remove(); }, 280); };
-    if (closeLoginFn) closeLoginFn(); closeSearch();
-    closeLoginFn = LV.mountLogin(host, async function () {
-      host.innerHTML = ''; cleanHost(); closeLoginFn = null;
-      var previousUID = me.profile && me.profile.uid;
-      me = await api('/api/me');
-      if (previousUID !== (me.profile && me.profile.uid)) { hist = []; recentPlayback.clear(); historyLoaded = false; ++historyRequest; clearFavCache(); }
-      LV.loggedIn = !!me.loggedIn; persist('me', me, 7 * 86400e3); LV.dropCache(); renderAcct(); loadHistory();
-      if (then) then(); else route();
-    }, function () { cleanHost(); closeLoginFn = null; });
-    var mode = (opts && opts.from) || (PL ? 'center' : '');
-    var lg = $('.login', host), pn = $('.login .panel', host);
-    if (mode === 'center') {
-      if (lg) lg.classList.add('centered');
-    } else if (mode === 'dm' || mode === 'cm') {
-      if (lg) lg.classList.add(mode === 'dm' ? 'from-dm' : 'from-cm');
-      var anchor = opts && opts.anchor;
-      if (mode === 'dm' && anchor && anchor.closest) anchor = anchor.closest('.dm-capsule') || anchor;
-      if (pn && anchor && typeof anchor.getBoundingClientRect === 'function') {
-        var rect = anchor.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          var halfPanel = Math.min(180, (window.innerWidth - 24) / 2);
-          var cx = Math.round(Math.min(window.innerWidth - halfPanel - 12, Math.max(halfPanel + 12, rect.left + rect.width / 2)));
-          var bottom = Math.round(Math.min(window.innerHeight - 120, Math.max(16, window.innerHeight - rect.top + 12)));
-          pn.style.left = cx + 'px';
-          pn.style.right = 'auto';
-          pn.style.top = 'auto';
-          pn.style.bottom = bottom + 'px';
-        }
-      }
-    }
-  }
+  function showLogin() { LV.toast('匿名模式不提供账号功能，个人数据仅保存在本机'); }
+
   // 启动时检查 Core 更新；已就绪新版则提示重启。
   function checkCoreUpdateOnce() {
     if (!LV.caps || !LV.caps.coreUpdate) return;
