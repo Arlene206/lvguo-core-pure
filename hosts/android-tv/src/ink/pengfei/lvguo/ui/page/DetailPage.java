@@ -168,7 +168,7 @@ public class DetailPage extends Page {
         mActions.addView(mPlayBtn, Ui.lp(Ui.dp(ctx, 136), Ui.dp(ctx, compactHeader?40:46)));
 
         // 预约按钮：仅未上线的剧/季出现（替代「开始播放」），主动预约追更入口
-        mReserveBtn = Ui.action(ctx, "预约", IconView.STAR, false);
+        mReserveBtn = Ui.action(ctx, "追更", IconView.STAR, false);
         mReserveBtn.setTextSize(15);
         mReserveBtn.setGravity(Gravity.CENTER);
         mReserveBtn.setFocusable(true);
@@ -615,8 +615,8 @@ public class DetailPage extends Page {
     }
     private void toggleReserve() {
         if (mSeriesId == null || mReserveBusy) return;
-        if (mReserved) {   // 取消预约必须二次确认，防误触
-            ink.pengfei.lvguo.ui.widget.TvDialog.confirm(host, "取消预约？", "《" + displayTitle() + "》上线后将不再提醒。", "取消预约", () -> applyReserve(false));
+        if (mReserved) {   // 取消追更必须二次确认，防误触
+            ink.pengfei.lvguo.ui.widget.TvDialog.confirm(host, "取消追更？", "《" + displayTitle() + "》上线后将不再提醒。", "取消追更", () -> applyReserve(false));
             return;
         }
         applyReserve(true);
