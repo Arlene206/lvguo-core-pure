@@ -167,7 +167,7 @@ public class DetailPage extends Page {
         mPlayBtn.setOnClickListener(v -> play(mContinueIndex,true));
         mActions.addView(mPlayBtn, Ui.lp(Ui.dp(ctx, 136), Ui.dp(ctx, compactHeader?40:46)));
 
-        // 预约按钮：仅未上线的剧/季出现（替代「开始播放」），主动预约追更入口
+        // 本地追更按钮：仅未上线的剧/季出现（替代「开始播放」）。
         mReserveBtn = Ui.action(ctx, "追更", IconView.STAR, false);
         mReserveBtn.setTextSize(15);
         mReserveBtn.setGravity(Gravity.CENTER);
