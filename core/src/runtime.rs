@@ -1728,10 +1728,15 @@ impl AppCore {
             // Public detail lookup uses device signing, not a user account cookie.
             if let Ok(detail) = self.content.detail("", &row.series_id).await {
                 let episode_count = detail.episodes.len() as i32;
-                if episode_count > 0 {
+                // 只有实际集数超过用户加入追更时记录的集数，才算有新内容；
+                // 避免详情接口返回旧集数时把待上线条目误报为已更新。
+                if episode_count > row.episode_count.max(0) {
                     row.online = true;
                     row.episode_count = episode_count;
-                    row.publish_text = "已上线".to_string();
+                    if !detail.title.is_empty() { row.title = detail.title.clone(); }
+                    if !detail.cover.is_empty() { row.cover = detail.cover.clone(); }
+                    if !detail.intro.is_empty() { row.desc = detail.intro.clone(); }
+                    row.publish_text = format!("更新至 {} 集", episode_count);
                     row.time = now_secs() * 1000;
                     acct.set_local_reservation(row.clone(), true)?;
                     updated.push(row);
