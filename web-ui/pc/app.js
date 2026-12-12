@@ -1458,7 +1458,7 @@
     var d = r.detail, prog = latestProgress(id, r.progress), fav = !!r.favorite, cur = prog ? prog.episodeIndex : -1, n = d.episodes.length;
     d.favorite = fav;
     if (LV.loggedIn) setFavCache(id, fav);
-    if (n === 0) { if (hops > 0) window.history.back(); else go('/'); setTimeout(function () { soonPopup(id); }, 60); return; }   // 未上线：弹窗预约，不进详情
+    if (n === 0) { if (hops > 0) window.history.back(); else go('/'); setTimeout(function () { soonPopup(id); }, 60); return; }   // 未上线：弹出追更提示，不进详情
     remember([{ id: id, title: d.title, cover: d.cover, episodes: d.count || n, intro: d.intro, plays: d.plays, category: d.category }]);
     title(d.title);
     var info = { id: id, title: d.title, cover: d.cover, rating: d.rating, tag: d.tag, count: d.count || n, plays: d.plays, category: d.category };
@@ -1592,7 +1592,7 @@
 
 
   // ------------------------------------------------------------ 我的
-  // 资料行（无卡片）+ 页签（观看历史 / 收藏 / 预约）同页切换，记录可直接删除
+  // 资料行（无卡片）+ 页签（观看历史 / 收藏 / 追更）同页切换，记录可直接删除
   function histCard(c, i, del) {   // 历史卡：海报 + 进度条 + 看到第几集，点击直接续播
     var pr = c.episodeCount ? Math.min(1, ((c.episodeIndex || 0) + (c.positionMs > 0 ? 0.5 : 0)) / c.episodeCount) : 0;
     return '<button class="card rise" style="--i:' + Math.min(i, 17) + '" data-cw="' + c.seriesId + '"><div class="poster">' + LV.img(c.cover, c.title, 360) +
@@ -4446,7 +4446,7 @@
           LV.toast('本季已播完 · ' + label + '尚未上线，已切换下一部');
           return feedStep(1);
         }
-        // 下一季已公布但未上线：已加入追更就提示；未加入就询问是否追更（这里就能直接预约）
+        // 下一季已公布但未上线：已加入追更就提示；未加入就询问是否追更（这里就能直接加入追更）
         api('/api/detail', { query: { id: nxt.id } }).then(function (r3) {
           if (!PL || S.token !== tk) return;
           if (r3.reserved) return LV.toast('本季已播完 · ' + label + '已加入追更');
@@ -5054,7 +5054,7 @@
 
   // ------------------------------------------------------------ 登录与启动
   // 二次确认弹窗：返回 Promise<boolean>。Esc / 点遮罩 / 「再想想」都算取消。
-  // 未上线的剧：海报 + 上线时间 + 预约，不进详情页
+  // 未上线的剧：海报 + 上线时间 + 追更，不进详情页
   function soonPopup(id, fallback) {
     var w = document.createElement('div'); w.className = 'cfm soonw';
     w.innerHTML = '<div class="cfm-card soonp"><div class="sp-poster poster skel"></div><div class="sp-body"><div class="skel" style="height:24px;width:70%"></div><div class="skel" style="height:14px;width:40%;margin-top:12px"></div></div></div>';
@@ -5071,7 +5071,7 @@
       var titleTxt = (info && info.title) || '待上线剧集';
       function btn() { return reserved ? '<button class="btn lg resv on" data-rs>' + ic('check') + '<span>已加入追更</span></button>' : '<button class="btn primary lg" data-rs>' + ic('bell') + '<span>预约</span></button>'; }
       $('.soonp', w).innerHTML = '<div class="sp-poster poster">' + (info && info.cover ? LV.img(info.cover, titleTxt, 400) : '') + '</div><div class="sp-body"><span class="sp-tag">' + esc(when || '待上线') + '</span><h3>' + esc(titleTxt) + '</h3>' +
-        (info && info.intro ? '<p>' + esc(info.intro) + '</p>' : '<p>该剧暂未上线，预约后检测到新集数时提示你。</p>') + '<div class="sp-acts">' + btn() + '<button class="btn lg" data-close>关闭</button></div></div>';
+        (info && info.intro ? '<p>' + esc(info.intro) + '</p>' : '<p>该剧暂未上线，加入追更后，检测到新集数时提示你。</p>') + '<div class="sp-acts">' + btn() + '<button class="btn lg" data-close>关闭</button></div></div>';
       $('.soonp', w).addEventListener('click', function (e) {
         var a = e.target.closest('[data-rs]'); if (!a) return;
         var add = !reserved;
