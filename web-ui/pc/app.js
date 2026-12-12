@@ -1502,7 +1502,7 @@
         return (add ? Promise.resolve(true) : confirmBox('取消追更？', '《' + d.title + '》上线后将不再提醒。', '取消追更', true)).then(function (ok) {
           if (!ok) return;
           a.disabled = true;
-          return api('/api/reservation', { body: { id: id, add: add, title: d.title, cover: d.cover, episodeCount: d.count || 0, desc: d.intro || '' } }).then(function () {
+          return api('/api/reservation', { body: { id: id, add: add, title: d.title, cover: d.cover, episodeCount: n, desc: d.intro || '' } }).then(function () {
             reserved = add; a.outerHTML = resvBtn();
             LV.toast(add ? '已加入本地追更' : '已取消本地追更');
           }, function (er) { a.disabled = false; LV.toast(er.message); });
