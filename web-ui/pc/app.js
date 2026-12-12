@@ -2346,9 +2346,7 @@
     function groupBody(k) {
       var gc = LV.gpuCaps || {};
       var gpuSupported = !!LV.supportsGpuEnhancement();
-      if (k === 'acct') return LV.loggedIn
-        ? '<div class="srow"><div class="sav">' + (me.profile && me.profile.avatar ? LV.img(me.profile.avatar, '', 120, true) : '') + '<em>' + esc(((me.profile && me.profile.name) || '红')[0]) + '</em></div><div class="sl"><b>' + esc((me.profile && me.profile.name) || '红果用户') + '</b><small>' + (me.daysLeft >= 0 ? '有效期 ' + me.daysLeft + ' 天' : '已登录') + '</small></div><button class="btn ghost" data-out>退出登录</button></div>'
-        : row('未登录', '登录后可同步收藏与观看历史', '<button class="btn primary" data-login>' + ic('user') + '立即登录</button>');
+      if (k === 'acct') return row('匿名模式', '无需账号；收藏、观看历史、播放进度与追更清单保存在当前设备', '<span class="tag">仅本机</span>');
       if (k === 'play') return pick('quality', '默认清晰度', '', [['360p', '360P'], ['540p', '540P'], ['720p', '720P'], ['1080p', '1080P']]) +
         (LV.caps.desktop && LV.caps.gpuShaders && gpuSupported ? sw('gpuAccel', '硬件解码', '') : '') +
         (gpuSupported
