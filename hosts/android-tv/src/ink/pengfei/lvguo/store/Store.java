@@ -303,7 +303,7 @@ public final class Store {
                         before.put("watched_ms", Math.max(e.watchedMs, before.optLong("watched_ms", 0)));
                 } catch (Exception ignored) { }
             }
-            if (before != null && HistoryConflict.keepPending(before.optBoolean("pending_sync"), before.optLong("ts", 0), e.time)) {
+            if (before != null && HistoryConflict.keepLocal(before.optLong("ts", 0), e.time)) {
                 merged.put(e.seriesId, before); continue;
             }
             try {
