@@ -1588,7 +1588,7 @@
       '<div class="t">' + esc(c.title) + '</div><div class="s">' + (isCompletedItem(c) ? ('已看完' + (c.episodeCount ? ' · 共 ' + c.episodeCount + ' 集' : '')) : ('看到第 ' + ((c.episodeIndex || 0) + 1) + ' 集' + (c.episodeCount ? ' · 共 ' + c.episodeCount + ' 集' : ''))) + '</div></button>';
   }
   function rsvWhen(c) {   // 待上线：有预计时间就写时间，没有就只写「待上线」
-    if (c.online) return '已上线';
+    if (c.online) return c.publishText || '已上线';
     if (c.publishText) return c.publishText;
     if (c.time) return LV.day(c.time) + ' 上线';
     return '待上线';
