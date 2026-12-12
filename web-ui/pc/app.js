@@ -1127,7 +1127,7 @@
               '<span class="ts-cov">' + (s.cover ? LV.img(s.cover, s.title, 120) : ic('film')) + '</span>' +
               '<span class="ts-smeta"><span class="ts-stitle">' + hl(s.title, q) + '</span>' +
               (sub ? '<span class="ts-ssub">' + esc(sub) + '</span>' : '') + '</span>' +
-              '<span class="ts-go">' + (s.episodes ? '直达' : '预约') + '</span></button>';
+              '<span class="ts-go">' + (s.episodes ? '直达' : '追更') + '</span></button>';
           }).join('') + '</div>'
         : '';
       var rowsHtml = (loadingMore && !kws.length)
@@ -1309,7 +1309,7 @@
               '<span class="ts-cov">' + (s.cover ? LV.img(s.cover, s.title, 120) : ic('film')) + '</span>' +
               '<span class="ts-smeta"><span class="ts-stitle">' + (q ? hl(s.title, q) : esc(s.title)) + '</span>' +
               (sub ? '<span class="ts-ssub">' + esc(sub) + '</span>' : '') + '</span>' +
-              '<span class="ts-go">' + (s.episodes ? '直达' : '预约') + '</span></button>';
+              '<span class="ts-go">' + (s.episodes ? '直达' : '追更') + '</span></button>';
           }).join('') + '</div>'
         : '';
       var hd = q ? '搜索建议' : (recent.length ? '最近 / 热门搜索' : '大家都在搜');
@@ -1491,7 +1491,7 @@
           esc(c.name) + (c.role ? '<small>· ' + esc(c.role) + '</small>' : '') + '</button>';
       }).join('') + '</div>' : '') +
       '<div class="dacts">' +
-      // 未上线（没有可播集）→ 预约为主操作，替代「播放」；上线的才显示播放。预约只对未上线的剧/季出现。
+      // 未上线（没有可播集）→ 追更为主操作，替代「播放」；上线的才显示播放。追更入口只对未上线的剧/季出现。
       (n === 0
         ? resvBtn()
         : '<button class="btn primary lg" data-act="play">' + ic('play2') + (prog ? '继续观看 第 ' + (cur + 1) + ' 集' : '播放第 1 集') + '</button>') +
@@ -1510,8 +1510,8 @@
       if (a.dataset.act === 'dl') return openDownloadDialog(d);
       if (a.dataset.act === 'resv') {
         var add = !reserved;
-        // 取消预约必须二次确认，避免误触
-        return (add ? Promise.resolve(true) : confirmBox('取消预约？', '《' + d.title + '》上线后将不再提醒。', '取消预约', true)).then(function (ok) {
+        // 取消追更必须二次确认，避免误触
+        return (add ? Promise.resolve(true) : confirmBox('取消追更？', '《' + d.title + '》上线后将不再提醒。', '取消追更', true)).then(function (ok) {
           if (!ok) return;
           a.disabled = true;
           return api('/api/reservation', { body: { id: id, add: add, title: d.title, cover: d.cover, episodeCount: d.count || 0, desc: d.intro || '' } }).then(function () {
@@ -1616,7 +1616,7 @@
     var META = {
       fav: { title: '我的收藏', icon: 'heart', emptyTitle: '还没有收藏短剧', emptySub: '在详情页或刷剧时点击收藏，喜欢的剧会出现在这里' },
       history: { title: '观看历史', icon: 'clock', emptyTitle: '还没有观看记录', emptySub: '观看任意剧集后，进度会自动保存在这里' },
-      reserve: { title: '我的预约', icon: 'bell', emptyTitle: '还没有预约短剧', emptySub: '待上线的新剧可以在详情或推荐中点击预约' }
+      reserve: { title: '追更清单', icon: 'bell', emptyTitle: '还没有追更作品', emptySub: '待上线作品可在详情或推荐中加入本地追更' }
     };
     var cur = META[kind] ? kind : 'history', meta = META[cur];
     title(meta.title);
@@ -1793,7 +1793,7 @@
   var mineRemoved = null;
   async function removeItem(x) {
     var c = x.closest('[data-id],[data-cw]'), id = c.dataset.id || c.dataset.cw, isHist = x.dataset.x === 'history', t = x.dataset.t || '';
-    // 删除记录 / 取消收藏都要二次确认（和取消预约一样）
+    // 删除记录 / 取消收藏都要二次确认（和取消追更一样）
     var ok = await confirmBox(isHist ? '删除这条观看记录？' : '取消收藏？', (t ? '《' + t + '》' : '') + (isHist ? (!LV.loggedIn ? '将从本地观看历史中删除。' : '将从本机观看历史中删除。') : '将从本机收藏中移除。'), isHist ? '删除' : '取消收藏', true);
     if (!ok) return;
     try {
@@ -4446,11 +4446,11 @@
           LV.toast('本季已播完 · ' + label + '尚未上线，已切换下一部');
           return feedStep(1);
         }
-        // 下一季已公布但未上线：已预约就提示；没预约就问要不要预约（这里就能直接预约）
+        // 下一季已公布但未上线：已加入追更就提示；未加入就询问是否追更（这里就能直接预约）
         api('/api/detail', { query: { id: nxt.id } }).then(function (r3) {
           if (!PL || S.token !== tk) return;
-          if (r3.reserved) return LV.toast('本季已播完 · ' + label + '已预约');
-          confirmBox(label + '尚未上线', '加入本地追更后，可在「我的 · 预约」查看。', '加入追更', false).then(function (ok) {
+          if (r3.reserved) return LV.toast('本季已播完 · ' + label + '已加入追更');
+          confirmBox(label + '尚未上线', '加入本地追更后，可在「我的 · 追更清单」查看。', '加入追更', false).then(function (ok) {
             if (!ok) return;
             api('/api/reservation', { body: { id: nxt.id, add: true, title: label, cover: nxt.cover || '' } }).then(function () { LV.toast('已加入本地追更：' + label); }, function (er) { LV.toast(er.message); });
           });
@@ -5069,13 +5069,13 @@
       var reserved = !!initReserved;
       var when = rv ? (rv.publishText || (rv.time ? LV.day(rv.time) + ' 上线' : '')) : '';
       var titleTxt = (info && info.title) || '待上线剧集';
-      function btn() { return reserved ? '<button class="btn lg resv on" data-rs>' + ic('check') + '<span>已预约</span></button>' : '<button class="btn primary lg" data-rs>' + ic('bell') + '<span>预约</span></button>'; }
+      function btn() { return reserved ? '<button class="btn lg resv on" data-rs>' + ic('check') + '<span>已加入追更</span></button>' : '<button class="btn primary lg" data-rs>' + ic('bell') + '<span>预约</span></button>'; }
       $('.soonp', w).innerHTML = '<div class="sp-poster poster">' + (info && info.cover ? LV.img(info.cover, titleTxt, 400) : '') + '</div><div class="sp-body"><span class="sp-tag">' + esc(when || '待上线') + '</span><h3>' + esc(titleTxt) + '</h3>' +
-        (info && info.intro ? '<p>' + esc(info.intro) + '</p>' : '<p>该剧暂未上线，预约后上线第一时间提醒你观看。</p>') + '<div class="sp-acts">' + btn() + '<button class="btn lg" data-close>关闭</button></div></div>';
+        (info && info.intro ? '<p>' + esc(info.intro) + '</p>' : '<p>该剧暂未上线，预约后检测到新集数时提示你。</p>') + '<div class="sp-acts">' + btn() + '<button class="btn lg" data-close>关闭</button></div></div>';
       $('.soonp', w).addEventListener('click', function (e) {
         var a = e.target.closest('[data-rs]'); if (!a) return;
         var add = !reserved;
-        (add ? Promise.resolve(true) : confirmBox('取消预约？', '《' + titleTxt + '》上线后将不再提醒。', '取消预约', true)).then(function (ok) {
+        (add ? Promise.resolve(true) : confirmBox('取消追更？', '《' + titleTxt + '》上线后将不再提醒。', '取消追更', true)).then(function (ok) {
           if (!ok) return; a.disabled = true;
           api('/api/reservation', { body: { id: id, add: add, title: titleTxt, cover: '' } }).then(function () { reserved = add; a.outerHTML = btn(); LV.dropCache(); LV.toast(add ? '已加入本地追更' : '已取消本地追更'); }, function (er) { a.disabled = false; LV.toast(er.message); });
         });
