@@ -63,3 +63,10 @@ jobs:
             --arm64-so target/aarch64-linux-android/release/liblvguo_core.so \
             --armv7-so target/armv7-linux-androideabi/release/liblvguo_core.so \
             --out /tmp/lvguo-tv.apk
+      - name: Upload Android TV APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lvguo-tv-anonymous
+          path: /tmp/lvguo-tv.apk
+          if-no-files-found: error
+          retention-days: 14
