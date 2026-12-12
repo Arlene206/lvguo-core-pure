@@ -204,6 +204,9 @@ pub fn init_core(cfg: CoreInitConfig) -> Result<Arc<AppCore>, String> {
         playback_config.device_profile.clone(),
     ));
     let user = Arc::new(UserJar::new(&data_dir));
+    // Drop any legacy account cookies from an upgraded installation. Device identity
+    // and request-signing state live in DeviceStore and are intentionally preserved.
+    user.clear();
     let updater = CoreUpdater::new(&data_dir, http.clone(), cfg.update_mode, &cfg.custom_update_url);
     updater.start_background(rt.handle());
 
