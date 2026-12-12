@@ -1730,7 +1730,7 @@ impl AppCore {
                 let episode_count = detail.episodes.len() as i32;
                 // 只有实际集数超过用户加入追更时记录的集数，才算有新内容；
                 // 避免详情接口返回旧集数时把待上线条目误报为已更新。
-                if episode_count > row.episode_count.max(0) {
+                if reservation_has_new_episodes(row.episode_count, episode_count as usize) {
                     row.online = true;
                     row.episode_count = episode_count;
                     if !detail.title.is_empty() { row.title = detail.title.clone(); }
@@ -1922,6 +1922,24 @@ fn extract_book_name(raw: &str) -> &str {
         }
     }
     raw.trim()
+}
+
+fn reservation_has_new_episodes(previous_count: i32, current_count: usize) -> bool {
+    current_count > previous_count.max(0) as usize
+}
+
+#[cfg(test)]
+mod reservation_tests {
+    use super::reservation_has_new_episodes;
+
+    #[test]
+    fn only_a_strict_episode_count_increase_marks_a_follow_up_updated() {
+        assert!(!reservation_has_new_episodes(0, 0));
+        assert!(reservation_has_new_episodes(0, 1));
+        assert!(!reservation_has_new_episodes(3, 3));
+        assert!(reservation_has_new_episodes(3, 4));
+        assert!(reservation_has_new_episodes(-1, 1));
+    }
 }
 
 fn pstr(v: &Value, key: &str) -> String {
