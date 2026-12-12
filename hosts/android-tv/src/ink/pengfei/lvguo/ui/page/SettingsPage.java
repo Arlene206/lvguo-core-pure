@@ -292,36 +292,13 @@ public class SettingsPage extends Page {
         storage.items.add(new Item("records", "观看记录", () -> Store.history().size() + " 部", row -> {
             List<Store.Item> h = Store.history();
             ink.pengfei.lvguo.ui.widget.DetailPanel.Spec spec = new ink.pengfei.lvguo.ui.widget.DetailPanel.Spec()
-                    .icon(IconView.HISTORY).title("观看记录").subtitle("与手机红果 App 同步")
+                    .icon(IconView.HISTORY).title("观看记录").subtitle("保存在本机 Core 数据库")
                     .fact("看过的剧", h.size() + " 部");
             if (!h.isEmpty()) spec.fact("最近在看", h.get(0).title == null ? "—" : h.get(0).title);
             ink.pengfei.lvguo.ui.widget.DetailPanel.show(host, spec.action("清空观看记录", true, () ->
-                    TvDialog.confirm(host, "清空观看记录？", "将同步清空红果 App 的观看历史。", "清空", () -> { Store.clearHistory(); host.toast("正在同步删除记录"); refreshRows(); })), row);
+                    TvDialog.confirm(host, "清空观看记录？", "将从本机删除全部观看历史。", "清空", () -> { Store.clearHistory(); host.toast("本地观看记录已清空"); refreshRows(); })), row);
         }));
         sections.add(storage);
-
-        Section account = new Section("account", "账号", IconView.USER, null);
-        account.items.add(new Item("account", "账号信息", () -> { String n = Session.profile().name; return n == null || n.isEmpty() ? "已登录" : n; }, row -> {
-            Session.Profile pf = Session.profile();
-            String nick = pf.name == null || pf.name.isEmpty() ? "红果用户" : pf.name;
-            ink.pengfei.lvguo.ui.widget.DetailPanel.Spec spec = new ink.pengfei.lvguo.ui.widget.DetailPanel.Spec()
-                    .avatar(ink.pengfei.lvguo.img.ImageUrls.compatible(pf.avatar), nick.substring(0, nick.offsetByCodePoints(0, 1)))
-                    .title(nick).subtitle(pf.signature == null || pf.signature.isEmpty() ? "红果账号 · 收藏与进度实时同步" : pf.signature);
-            if (pf.vip) spec.fact("会员", "VIP");
-            long hours = pf.watchMs / 3_600_000L;
-            if (hours > 0) spec.fact("累计观看", hours + " 小时");
-            if (pf.activeDays > 0) spec.fact("活跃", pf.activeDays + " 天");
-            spec.fact("看过 / 追剧", Store.history().size() + " / " + Store.favorites().size());
-            ink.pengfei.lvguo.ui.widget.DetailPanel.show(host, spec.action("退出登录", true, () ->
-                        TvDialog.confirm(host, "退出登录？", "退出后需重新登录。", "退出登录", () -> {
-                            String cookie = Session.cookieHeader();
-            App.io().execute(() -> ink.pengfei.lvguo.net.Account.logoutRemote(cookie));
-                            Session.logout();
-                            host.toast("已退出登录");
-                            refreshRows();
-                        })), row);
-        }));
-        // 账号不放在设置里：退出在「我的」页右上角
 
         Section about = new Section("about", "关于", IconView.INFO, "管理应用与 Core 更新");
         String v = ""; try { v = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName; } catch (Exception ignored) {}
