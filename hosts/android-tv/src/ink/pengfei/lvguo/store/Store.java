@@ -283,9 +283,8 @@ public final class Store {
     // ------------------------------------------------------------ 收藏 / 喜欢
 
     /**
-     * 观看历史合并：云端（手机同源）为准，但本地刚看过、比云端更新的记录不能被旧数据盖掉
-     * （云端历史有延迟；之前就是这样导致「看了几十集，列表还显示第 1 集」）。
-     * 规则：同一部剧取更新时间较新的那条；本地有、云端还没有且比云端最新一条还新的，也保留。
+     * 合并 Android 镜像与 Core 设备本地历史。Core 有同剧记录时优先采用 Core，
+     * 但 Android 独有的旧记录必须保留，避免迁移失败或旧版本数据被整表替换时丢失。
      */
     private static void mergeHistory(List<ink.pengfei.lvguo.net.Account.Entry> cloud, java.util.Map<String, JSONObject> local) {
         java.util.Map<String, JSONObject> merged = new java.util.LinkedHashMap<>();
@@ -328,7 +327,7 @@ public final class Store {
         }
         for (JSONObject o : local.values()) {
             String id = o.optString("id");
-            if (!merged.containsKey(id) && o.optBoolean("pending_sync")) merged.put(id, o);
+            if (!merged.containsKey(id)) merged.put(id, o);
         }
         List<JSONObject> rows = new ArrayList<>(merged.values());
         java.util.Collections.sort(rows, (x, y) -> Long.compare(x.optLong("ts"), y.optLong("ts")));   // 存储顺序：旧 → 新
