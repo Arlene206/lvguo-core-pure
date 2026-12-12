@@ -3009,7 +3009,7 @@
       var logged = !!LV.loggedIn;
       dmForm.classList.toggle('guest', !logged);
       dmInp.contentEditable = logged ? 'true' : 'false';
-      dmInp.dataset.ph = logged ? '发一条弹幕…' : '登录后发弹幕';
+      dmInp.dataset.ph = logged ? '发一条弹幕…' : '匿名模式暂不支持发送弹幕';
       dmSub.disabled = false;
     }
     syncDmSendUI();
