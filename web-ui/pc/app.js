@@ -5069,7 +5069,7 @@
       var reserved = !!initReserved;
       var when = rv ? (rv.publishText || (rv.time ? LV.day(rv.time) + ' 上线' : '')) : '';
       var titleTxt = (info && info.title) || '待上线剧集';
-      function btn() { return reserved ? '<button class="btn lg resv on" data-rs>' + ic('check') + '<span>已加入追更</span></button>' : '<button class="btn primary lg" data-rs>' + ic('bell') + '<span>预约</span></button>'; }
+      function btn() { return reserved ? '<button class="btn lg resv on" data-rs>' + ic('check') + '<span>已加入追更</span></button>' : '<button class="btn primary lg" data-rs>' + ic('bell') + '<span>加入追更</span></button>'; }
       $('.soonp', w).innerHTML = '<div class="sp-poster poster">' + (info && info.cover ? LV.img(info.cover, titleTxt, 400) : '') + '</div><div class="sp-body"><span class="sp-tag">' + esc(when || '待上线') + '</span><h3>' + esc(titleTxt) + '</h3>' +
         (info && info.intro ? '<p>' + esc(info.intro) + '</p>' : '<p>该剧暂未上线，加入追更后，检测到新集数时提示你。</p>') + '<div class="sp-acts">' + btn() + '<button class="btn lg" data-close>关闭</button></div></div>';
       $('.soonp', w).addEventListener('click', function (e) {
