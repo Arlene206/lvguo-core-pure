@@ -509,6 +509,7 @@ impl AppCore {
             "favorite.set" => self.act_favorite_set(acct, &params).await,
             "reservations.list" => self.act_reservations_list(acct, &params).await,
             "reservation.set" => self.act_reservation_set(acct, &params).await,
+            "reservations.check" => self.act_reservations_check(acct).await,
             "progress.report" => self.act_progress_report(acct, &params).await,
 
             // ---------------- 多线程离线下载 ----------------
@@ -1718,6 +1719,27 @@ impl AppCore {
         let add = params["add"].as_bool().unwrap_or(true);
         acct.set_local_reservation(row, add)?;
         Ok(json!({ "ok": true, "local": true }))
+    }
+
+    async fn act_reservations_check(&self, acct: &Arc<Account>) -> Result<Value, String> {
+        let pending = acct.local_reservations(false);
+        let mut updated = Vec::new();
+        for mut row in pending {
+            // Public detail lookup uses device signing, not a user account cookie.
+            if let Ok(detail) = self.content.detail("", &row.series_id).await {
+                let episode_count = detail.episodes.len() as i32;
+                if episode_count > 0 {
+                    row.online = true;
+                    row.episode_count = episode_count;
+                    row.publish_text = "已上线".to_string();
+                    row.time = now_secs() * 1000;
+                    acct.set_local_reservation(row.clone(), true)?;
+                    updated.push(row);
+                }
+            }
+        }
+        let count = updated.len();
+        Ok(json!({ "count": count, "items": updated, "local": true }))
     }
 
     async fn act_progress_report(&self, acct: &Arc<Account>, params: &Value) -> Result<Value, String> {

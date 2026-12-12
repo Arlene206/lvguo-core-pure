@@ -403,10 +403,14 @@ public class MePage extends Page {
     private void loadReservations() {
         App.io().execute(() -> {
             try {
+                int updated = Account.checkReservations();
                 Account.Reservations on = Account.reservations(true);
                 Account.Reservations off = Account.reservations(false);
                 reservationsLoadedAt = System.currentTimeMillis();
-                host.runOnUiThread(() -> renderReservations(on, off));
+                host.runOnUiThread(() -> {
+                    if (updated > 0) host.toast("发现 " + updated + " 部追更作品已上线");
+                    renderReservations(on, off);
+                });
             } catch (Exception e) {
                 android.util.Log.w("MePage", "reservations failed: " + e.getMessage());
                 if (!reservationsReady) host.runOnUiThread(() -> { reservationsFailed = true; renderReservationArea(); });

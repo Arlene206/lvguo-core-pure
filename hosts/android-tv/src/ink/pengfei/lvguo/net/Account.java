@@ -126,6 +126,11 @@ public final class Account {
         }
     }
 
+    public static int checkReservations() throws Exception {
+        JSONObject data = CoreBridge.call("reservations.check", null);
+        return data.optInt("count", 0);
+    }
+
     public static Reservations reservations(boolean online) throws Exception {
         JSONObject data = CoreBridge.call("reservations.list", new JSONObject().put("online", online));
         Reservations res = new Reservations();

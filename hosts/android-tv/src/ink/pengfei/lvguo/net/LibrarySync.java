@@ -36,6 +36,7 @@ public final class LibrarySync implements Store.Sync {
         Store.setSync(new LibrarySync());
         SYNC_POOL.execute(() -> {
             Session.refreshFromCore();
+            try { Account.checkReservations(); } catch (Throwable ignored) { }
             pullSyncInternal();
         });
     }

@@ -742,7 +742,13 @@ async fn handle_api(req: &HttpRequest, core: &Arc<AppCore>, sid: &str) -> Result
                 .map_err(map_err)?;
             Ok((200, json!({ "ok": true, "favorite": add })))
         }
+        ("GET", "/api/reservations/check") => Ok((
+            200,
+            core.dispatch_session(sid, "reservations.check", json!({})).await.map_err(map_err)?,
+        )),
         ("GET", "/api/reservations") => {
+            // Refresh release state when the local follow-up list is opened.
+            let _ = core.dispatch_session(sid, "reservations.check", json!({})).await;
             let (on_res, off_res) = tokio::join!(
                 core.dispatch_session(sid, "reservations.list", json!({ "online": true })),
                 core.dispatch_session(sid, "reservations.list", json!({ "online": false }))
