@@ -611,11 +611,6 @@
 
     hoverBar.addEventListener('click', function (ev) { ev.stopPropagation(); });
     hoverBar.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
-    hoverLikeBtn.addEventListener('click', function (ev) {
-      ev.stopPropagation();
-      ev.preventDefault();
-      LV.toast('匿名模式不支持点赞弹幕');
-    });;
 
     var moveTimer = 0;
     var hostTarget = layer.parentElement || layer;
