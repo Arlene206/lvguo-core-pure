@@ -1,3 +1,16 @@
+# Anonymous edition behavior
+
+In `lvguo-core-pure`, personal library actions are local-only and do not require a user account:
+
+| Action | Anonymous edition behavior |
+| --- | --- |
+| `history.list` / `history.delete` | Read and delete local watch history |
+| `favorites.list` / `favorite.set` | Read and update local favorites |
+| `reservations.list` / `reservation.set` | Read and update the local follow-up list; these are not upstream account subscriptions |
+| `progress.report` | Persist local playback progress only |
+
+The local follow-up list stores series metadata on the device. Release detection is a separate catalog-refresh task; a local entry must never be presented as an upstream subscription or guaranteed notification.
+
 # 绿果 Core SDK 接入指南与动作手册（API_SPEC v1）
 
 `lvguo-core` 将全部上游协议签名、设备注册、扫码/短信登录、内容检索、CENC 流式解密、多线程离线下载以及单文件热更新封装在单一原生动态库内。任何语言或 UI 框架均可直接嵌入或复用。
