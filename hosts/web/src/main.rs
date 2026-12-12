@@ -272,7 +272,7 @@ fn main() {
     println!("  LVGUO_HOST         监听网卡地址（默认 0.0.0.0 允许局域网访问；设 127.0.0.1 仅本机访问）");
     println!("  LVGUO_PORT         监听端口号（默认 8780，与 --port 作用相同）");
     println!("  LVGUO_LISTEN       完整监听地址 IP:PORT（优先级高于 LVGUO_HOST / LVGUO_PORT）");
-    println!("  LVGUO_DATA_DIR     数据与热更新存放目录（保存账号会话、观看记录与 core_hot 动态库）");
+    println!("  LVGUO_DATA_DIR     数据与热更新存放目录（保存设备本地库、设备状态与 core_hot 动态库）");
     println!("  LVGUO_UPDATE_MODE  Core 更新模式：default（官方源）/ custom（自建源）/ disabled（纯离线）");
     println!("  LVGUO_UPDATE_URL   更新模式为 custom 时的自建 Manifest 清单 URL");
     println!("  LVGUO_CORE_PATH    手动指定外部 liblvguo_core.so / lvguo_core.dll 动态库路径");
