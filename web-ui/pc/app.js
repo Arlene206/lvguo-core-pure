@@ -1620,7 +1620,7 @@
     };
     var cur = META[kind] ? kind : 'history', meta = META[cur];
     title(meta.title);
-    var guest = false, data = {}, err = {}, limited = {}, uncertain = {}, inf = null;
+    var data = {}, err = {}, limited = {}, uncertain = {}, inf = null;
     function descText() {
       if (cur === 'history') return '观看记录与播放进度保存在本机，点击卡片即可断点续播';
       if (cur === 'fav') return '本机收藏列表，不需要账号或云端同步';
@@ -1650,8 +1650,7 @@
     function drawHeadState() {
       var cntEl = $('[data-cnt]', root), actsEl = $('[data-macts]', root), list = data[cur];
       if (cntEl) {
-        cntEl.textContent = (guest && cur !== 'history') ? '需登录'
-          : (err[cur] || uncertain[cur] || !list) ? '—'
+        cntEl.textContent = (err[cur] || uncertain[cur] || !list) ? '—'
           : (list.length + (limited[cur] ? '+' : '') + ' 部');
       }
       if (actsEl) actsEl.innerHTML = headActions();
@@ -1672,7 +1671,7 @@
       ready();
     }
     function load(k, url, pick) {
-      return api(url, k === 'history' && guest ? { ttl: TTL } : undefined).then(function (r) {
+      return api(url).then(function (r) {
         var list = pick(r) || []; data[k] = list; err[k] = null; limited[k] = k === 'history' ? list.length >= 300 : k === 'reserve' ? !!r.limited : false;
         uncertain[k] = k === 'reserve' && !!r.partial;
         if (k === 'history') { ++historyRequest; hist = mergeRecentHistory(list); historyLoaded = true; data[k] = hist; }
@@ -1681,7 +1680,7 @@
       }, function (e) { err[k] = e.message; }).then(function () { if (!root.isConnected) return; drawHeadState(); if (cur === k) draw(); });
     }
     function reloadCur() {
-      if (cur === 'history') load('history', guest ? '/api/history' : '/api/history?fresh=1', function (r) { return r && r.items; });
+      if (cur === 'history') load('history', '/api/history?fresh=1', function (r) { return r && r.items; });
       else if (cur === 'fav') load('fav', '/api/favorites', function (r) { return r.items; });
       else if (cur === 'reserve') load('reserve', '/api/reservations', function (r) { return r.items || (r.upcoming || []).concat(r.online || []); });
       else draw();
@@ -1792,7 +1791,7 @@
   async function removeItem(x) {
     var c = x.closest('[data-id],[data-cw]'), id = c.dataset.id || c.dataset.cw, isHist = x.dataset.x === 'history', t = x.dataset.t || '';
     // 删除记录 / 取消收藏都要二次确认（和取消预约一样）
-    var ok = await confirmBox(isHist ? '删除这条观看记录？' : '取消收藏？', (t ? '《' + t + '》' : '') + (isHist ? (!LV.loggedIn ? '将从本地观看历史中删除。' : '将从观看历史中删除，并同步到红果 App。') : '将从收藏中移除，并同步到红果 App。'), isHist ? '删除' : '取消收藏', true);
+    var ok = await confirmBox(isHist ? '删除这条观看记录？' : '取消收藏？', (t ? '《' + t + '》' : '') + (isHist ? (!LV.loggedIn ? '将从本地观看历史中删除。' : '将从本机观看历史中删除。') : '将从本机收藏中移除。'), isHist ? '删除' : '取消收藏', true);
     if (!ok) return;
     try {
       if (isHist) await api('/api/history/delete', { body: { id: id } }); else { await api('/api/favorite', { body: { id: id, add: false } }); setFavCache(id, false); }
@@ -2144,7 +2143,7 @@
   // ------------------------------------------------------------ 设置
   function settings() {
     title('设置');
-    var GROUPS = [['acct', '账号', 'user'], ['play', '播放', 'play2']];
+    var GROUPS = [['acct', '本地数据', 'database'], ['play', '播放', 'play2']];
     if (LV.caps.download) GROUPS.push(['dl', '下载', 'download']);
     if (LV.caps.desktop && LV.caps.coreUpdate) GROUPS.push(['core', '更新', 'refresh']);
     GROUPS.push(['dm', '弹幕', 'danmaku'], ['look', '外观', 'auto'], ['diag', '设备诊断', 'sliders'], ['keys', '快捷键', 'sliders'], ['about', '关于', 'film']);
