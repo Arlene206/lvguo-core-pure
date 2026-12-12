@@ -31,7 +31,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * 我的：账号资料（真实头像 / 昵称 / 签名）+ 观看历史 + 我的收藏 + 我的预约（已上线 / 待上线 标签切换）。
+ * 我的：本地资料 + 观看历史 + 本地收藏 + 本地追更（已上线 / 待上线 标签切换）。
  * 收藏、历史和追更均为本地数据，不依赖账号或云端。
  *
  * 遥控器：上下在分区之间移动，左右在一行卡片里移动；确定=打开剧集；
@@ -396,7 +396,7 @@ public class MePage extends Page {
         if (it.progressTime > 0 && it.lastEpisode > 0) card.setBadge(progress(it));
         else if (it.episodeCount > 0) card.setBadge("共 " + it.episodeCount + " 集");
         card.setOnClickListener(v -> host.openDetail(series(it.seriesId, it.title, it.cover, it.vid)));
-        card.enableRemove("移除", () -> removeAndRefocus("fav", it.seriesId, favoriteRow, card, "已取消收藏，手机端同步"));
+        card.enableRemove("移除", () -> removeAndRefocus("fav", it.seriesId, favoriteRow, card, "已取消本地收藏"));
         return card;
     }
 
@@ -446,7 +446,7 @@ public class MePage extends Page {
         reservationsLoadedAt = 0;
     }
 
-    /** 按当前标签重画预约区：未登录 / 为空=一行说明，加载中=占位，失败=一行说明，否则一行卡片。 */
+    /** 按当前标签重画本地追更区：为空=一行说明，加载中=占位，失败=一行说明，否则一行卡片。 */
     private void renderReservationArea() {
         reserveTabs[0].setText(reservationsReady ? "已上线 " + onlineTotal : "已上线");
         reserveTabs[1].setText(reservationsReady ? "待上线 " + offlineTotal : "待上线");
