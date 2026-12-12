@@ -48,9 +48,11 @@ A device identity used to satisfy an upstream protocol is not a user account. Au
 
 ## Platform storage
 
-Use a storage abstraction shared by the Core actions where practical, with platform-appropriate persistence:
-- Web: IndexedDB (with a safe migration path from existing localStorage caches).
-- Android TV: durable app-private storage (prefer the existing native database/storage dependency if already present).
+Use the Core local-library actions as the source of truth, with host-appropriate persistence:
+- Core: persist history/progress, favorites, and follow-ups under the configured device data directory using the existing protected local-file storage helpers.
+- PC/Web: use the Core API as the durable local store; localStorage remains a disposable UI/cache layer, not the source of truth.
+- Android TV: keep the existing app-private mirror for fast rendering and migrate Android-only legacy rows into the Core local library before replacing the mirror.
+- Never sync these records to an account cloud endpoint.
 
 The storage contract must support create/list/delete/update operations and stable IDs. Avoid storing secrets or user credentials.
 
@@ -77,5 +79,5 @@ Remove account login actions from the public SDK contract after all host callers
 6. PC/Web and Android TV have equivalent user-visible library behavior.
 7. No account login UI or account-only endpoint is invoked in normal anonymous use.
 8. Device/request signing and playback authorization still work.
-9. Tests cover persistence, migration, duplicate follow-ups, deletion, and no-login action dispatch.
+9. Automated tests cover the follow-up episode-increase decision and CI builds both Rust and Android TV; persistence, migration, duplicate follow-ups, deletion, and no-login behavior still need broader automated/runtime coverage.
 10. Preserve GPL-3.0 and upstream attribution notices.
