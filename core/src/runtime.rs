@@ -751,7 +751,7 @@ impl AppCore {
         let logged = acct.user.logged_in();
         let filter_ids = pstr(params, "filterIds");
         let (hist_res, channels, fy_res) = tokio::join!(
-            async { Ok(acct.local_history(12)) },
+            async { Ok::<Vec<Entry>, String>(acct.local_history(12)) },
             self.content.feed_channels(acct),
             self.content.for_you(acct, "16", 0, "", "", &filter_ids)
         );
