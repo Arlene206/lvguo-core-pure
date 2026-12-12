@@ -22,7 +22,7 @@ Replace it with a local follow-up list:
 
 - Save the series identifier, title, cover, and any known release metadata locally.
 - Add, list, and remove follow-up entries without authentication.
-- When possible, refresh release/episode availability using the ordinary public detail/catalog APIs.
+- When possible, refresh release/episode availability for both pending and already-released entries using ordinary public detail/catalog APIs; only a strict episode-count increase is a new update.
 - Notify the user when a watched/followed title gains playable episodes.
 - Clearly show the last checked time and distinguish “new episodes detected” from an upstream-confirmed release schedule.
 
