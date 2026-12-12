@@ -85,24 +85,37 @@ public final class LibrarySync implements Store.Sync {
         boolean ok = false;
         long gen = Session.generation();
         try {
-            // Merge Android's device-local cache with the Core device-local encrypted library.
-            List<Account.Entry> hist = Account.history(120);
-            Store.replaceFromCloudIfCurrent("history", hist, gen);
+            // Read Core first so an existing Core record always wins over a stale Android cache.
+            List<Account.Entry> hist = Account.history(100000);
             List<Account.Entry> favs = Account.favorites();
-            Store.replaceFromCloudIfCurrent("fav", favs, gen);
-            // Migrate any legacy Android-only entries into Core's encrypted local library.
+            java.util.Set<String> coreHistoryIds = new java.util.HashSet<>();
+            for (Account.Entry entry : hist) if (entry != null) coreHistoryIds.add(entry.seriesId);
+            java.util.Set<String> coreFavoriteIds = new java.util.HashSet<>();
+            for (Account.Entry entry : favs) if (entry != null) coreFavoriteIds.add(entry.seriesId);
+
+            // Migrate only Android-only records before replacing the Android mirror.
+            // This avoids losing old local data that was never copied into Core.
+            boolean migrated = false;
             for (Store.Item item : Store.favorites()) {
-                if (item != null && item.seriesId != null && !item.seriesId.isEmpty()) {
-                    Account.setFavorite(item.seriesId, true, item.title, item.cover);
-                }
+                if (item == null || item.seriesId == null || item.seriesId.isEmpty()
+                        || coreFavoriteIds.contains(item.seriesId)) continue;
+                Account.setFavorite(item.seriesId, true, item.title, item.cover);
+                migrated = true;
             }
             for (Store.Item item : Store.history()) {
-                if (item != null && item.seriesId != null && !item.seriesId.isEmpty()
-                        && item.vid != null && !item.vid.isEmpty()) {
-                    Account.reportHistory(item.seriesId, item.title, item.vid, Math.max(0, item.episodeIndex),
-                            item.cover, Math.max(0, item.episodeCount), Math.max(0, item.positionMs));
-                }
+                if (item == null || item.seriesId == null || item.seriesId.isEmpty()
+                        || item.vid == null || item.vid.isEmpty()
+                        || coreHistoryIds.contains(item.seriesId)) continue;
+                Account.reportHistory(item.seriesId, item.title, item.vid, Math.max(0, item.episodeIndex),
+                        item.cover, Math.max(0, item.episodeCount), Math.max(0, item.positionMs));
+                migrated = true;
             }
+            if (migrated) {
+                hist = Account.history(100000);
+                favs = Account.favorites();
+            }
+            Store.replaceFromCloudIfCurrent("history", hist, gen);
+            Store.replaceFromCloudIfCurrent("fav", favs, gen);
             ok = true;
         } catch (Throwable ignored) {}
 
