@@ -1687,16 +1687,19 @@
     }
     reloadCur();
     if (cur === 'reserve') {
-      var followCheckTimer = window.setInterval(function () {
+      function checkFollowups() {
         if (!root.isConnected || document.visibilityState === 'hidden') return;
         api('/api/reservations/check').then(function (r) {
           var count = r && Number(r.count) || 0;
           if (count > 0) {
-            LV.toast('发现 ' + count + ' 部追更作品已上线');
+            LV.toast('发现 ' + count + ' 部追更作品有新集上线');
             data.reserve = null; err.reserve = null; reloadCur();
           }
         }).catch(function () {});
-      }, 30 * 60 * 1000);
+      }
+      // Open the follow-up page with an immediate check, then recheck while it stays active.
+      checkFollowups();
+      var followCheckTimer = window.setInterval(checkFollowups, 30 * 60 * 1000);
       cleanups.push(function () { window.clearInterval(followCheckTimer); });
     }
 
