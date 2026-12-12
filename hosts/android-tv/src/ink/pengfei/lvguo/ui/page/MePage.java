@@ -100,15 +100,15 @@ public class MePage extends Page {
         info.addView(meta, ml);
         LinearLayout.LayoutParams il = Ui.lp(0, -2, 1); il.leftMargin = Ui.dp(ctx, 18);
         head.addView(info, il);
-        // 数据收进名字下方一行；右侧是三个常用入口：手机遥控 / 设置 / 退出登录
+        // 数据收进名字下方一行；右侧保留本地模式标识。
         stats = Ui.row(ctx);
         stats.setGravity(Gravity.CENTER_VERTICAL);
         // 数字放在资料卡右侧（大号数字 + 小字说明），和左边的头像昵称左右平衡
         LinearLayout.LayoutParams stl = Ui.lp(-2, -2); stl.rightMargin = Ui.dp(ctx, 16);
         head.addView(stats, stl);
-        // 设置、手机遥控各有自己的入口（左侧导航 / 首页右上角），这里只留快捷退出，放在资料卡最右边
+        // 设置和手机遥控有独立入口；此处只展示匿名本地模式。
         actionTiles = Ui.row(ctx);
-        View logout = exitButton(v -> {
+        View logout = localModeButton(v -> {
             scrollPageToTop();
             host.toast("匿名模式：个人数据仅保存在本机");
         }, this::scrollPageToTop);
@@ -362,7 +362,7 @@ public class MePage extends Page {
                 else if (it.episodeCount > 0) card.setBadge("共 " + it.episodeCount + " 集");
                 card.enableRemove("移除", () -> {
                     Store.remove(history ? "history" : "fav", it.seriesId);
-                    host.toast(history ? "已移除" : "已取消收藏，手机端同步");
+                    host.toast(history ? "已移除" : "已取消本地收藏");
                     page[0].remove(it.seriesId);
                 });
             });
@@ -519,7 +519,7 @@ public class MePage extends Page {
 
     private void focusRow(HScrollRow row) { row.post(() -> { if (row.size() > 0) row.focusFirst(); }); }
 
-    /** 从导航右键进来：先落在第一行海报（不先落在「退出登录」上，避免误按），往上才是退出登录。 */
+    /** 从导航右键进来：优先聚焦第一行海报。 */
     @Override public void focusFirst() {
         for (HScrollRow r : new HScrollRow[]{historyRow, favoriteRow, reserveRow})
             if (r.getVisibility() == View.VISIBLE && r.size() > 0 && ((View) r.getParent()).getVisibility() == View.VISIBLE) { scroll.smoothScrollTo(0, 0); r.focusFirst(); return; }
@@ -532,8 +532,8 @@ public class MePage extends Page {
             if (r != null && r.size() > 0) r.item(0).setNextFocusLeftId(id);
     }
 
-    /** 退出：只放在资料卡最右边，图标在上、「退出账号」在下；聚焦时红底白字。 */
-    private View exitButton(View.OnClickListener click, Runnable onFocused) {
+    /** 本地模式标识：放在资料卡最右边；聚焦时高亮。 */
+    private View localModeButton(View.OnClickListener click, Runnable onFocused) {
         LinearLayout t = Ui.column(ctx);
         t.setGravity(Gravity.CENTER);
         t.setFocusable(true);
