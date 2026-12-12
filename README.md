@@ -16,6 +16,10 @@ This repository is the target for the anonymous edition. The implementation is b
 
 See [Anonymous mode design](docs/ANONYMOUS_MODE.md) for the implementation boundaries and acceptance criteria.
 
+## Local-first behavior
+
+Watch history, playback progress, favorites, and follow-up reminders are stored locally. The PC/Web client checks pending follow-ups when the list is opened and periodically while that page remains active; Android TV checks on startup and when the follow-up list is refreshed. Background checks are not guaranteed after an app or browser is closed.
+
 ## Platforms
 
 - PC / Web
