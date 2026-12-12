@@ -12,7 +12,7 @@ An anonymous, local-first edition of [lvguo-core](https://github.com/Arlene206/l
 
 ## Project status
 
-This repository is the target for the anonymous edition. The implementation is being migrated and adapted in small, testable steps; this initial commit records the product and architecture contract, not a claim that the full application has already been ported.
+The anonymous Core actions and both host integrations are implemented in the repository. CI checks the Rust workspace and builds the Android TV APK on each change. Real-device playback, persistence across upgrades, and cross-platform acceptance still require runtime verification; a successful build is not treated as proof of those behaviors.
 
 See [Anonymous mode design](docs/ANONYMOUS_MODE.md) for the implementation boundaries and acceptance criteria.
 
