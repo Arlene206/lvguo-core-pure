@@ -7,6 +7,7 @@ In `lvguo-core-pure`, personal library actions are local-only and do not require
 | `history.list` / `history.delete` | Read and delete local watch history |
 | `favorites.list` / `favorite.set` | Read and update local favorites |
 | `reservations.list` / `reservation.set` | Read and update the local follow-up list; these are not upstream account subscriptions |
+| `reservations.check` | Refresh pending follow-ups through public detail data and mark newly playable titles as online |
 | `progress.report` | Persist local playback progress only |
 
 The local follow-up list stores series metadata on the device. Release detection is a separate catalog-refresh task; a local entry must never be presented as an upstream subscription or guaranteed notification.
