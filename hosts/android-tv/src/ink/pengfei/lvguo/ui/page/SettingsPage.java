@@ -382,7 +382,7 @@ public class SettingsPage extends Page {
 
     // ------------------------------------------------------------ 观看时间 / 强制休息 / 遥控安全
 
-    private static final String REMOTE_NOTE = "同一网络内的手机可遥控电视并访问账号数据，公共网络下请设置密码。";
+    private static final String REMOTE_NOTE = "同一网络内的手机可遥控电视并访问电视本机数据，公共网络下请设置密码。";
 
     private static int indexOf(int[] options, int value, int fallback) {
         for (int i = 0; i < options.length; i++) if (options[i] == value) return i;
