@@ -591,7 +591,8 @@
       hoverBar.style.setProperty('--dm-fs', fs + 'px');
       hoverLikeBtn.classList.toggle('on', !!rec.it.liked);
       hoverLikeBtn.classList.toggle('zero', rec.it.likes <= 0);
-      hoverLikeBtn.title = rec.it.liked ? '取消点赞' : '点赞弹幕';
+      hoverLikeBtn.disabled = true;
+      hoverLikeBtn.title = '匿名模式不支持点赞弹幕';
       hoverLikeBtn.setAttribute('aria-label', hoverLikeBtn.title);
       hoverCnt.textContent = rec.it.likes > 0 ? String(rec.it.likes) : '赞';
       hoverBar.hidden = false;
@@ -610,33 +611,11 @@
 
     hoverBar.addEventListener('click', function (ev) { ev.stopPropagation(); });
     hoverBar.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
-    hoverLikeBtn.addEventListener('click', async function (ev) {
+    hoverLikeBtn.addEventListener('click', function (ev) {
       ev.stopPropagation();
       ev.preventDefault();
-      var rec = hoveredRec, it = rec && rec.it;
-      if (!it || !it.id) return;
-      if (!isLoggedIn()) {
-        if (typeof opt.onRequireLogin === 'function') opt.onRequireLogin();
-        else LV.toast('匿名模式不支持点赞弹幕');
-        return;
-      }
-      if (hoverLikeBtn.disabled) return;
-      hoverLikeBtn.disabled = true;
-      var want = !it.liked;
-      try {
-        if (typeof opt.onLike === 'function') await opt.onLike(it, want);
-        else await LV.api('/api/danmaku/like', { body: { commentId: it.id, liked: want } });
-        it.liked = want;
-        it.likes = Math.max(0, (it.likes || 0) + (want ? 1 : -1));
-        rec.dirty = true;
-        showHoverFor(rec);
-        renderFrame(0);
-      } catch (er) {
-        LV.toast((er && er.message) || '操作失败');
-      } finally {
-        hoverLikeBtn.disabled = false;
-      }
-    });
+      LV.toast('匿名模式不支持点赞弹幕');
+    });;
 
     var moveTimer = 0;
     var hostTarget = layer.parentElement || layer;
@@ -871,9 +850,6 @@
       if (cfg.on) emit(it, true);
     };
 
-    function isLoggedIn() {
-      return typeof opt.isLoggedIn === 'function' ? !!opt.isLoggedIn() : !!LV.loggedIn;
-    }
 
     function laneCanFit(tail, spd, gapPx) {
       if (!tail || !tail.it) return true;
