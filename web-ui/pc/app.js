@@ -5292,7 +5292,7 @@
   }
 
   async function boot() {
-    LV.onAuthLost = function () { me = { loggedIn: false }; LV.loggedIn = false; hist = []; recentPlayback.clear(); historyLoaded = false; ++historyRequest; clearFavCache(); persist('me', me, 7 * 86400e3); persist('hist', [], 7 * 86400e3); renderAcct(); LV.toast('登录已过期，请重新登录'); };
+    LV.onAuthLost = function () { me = { loggedIn: false }; LV.loggedIn = false; recentPlayback.clear(); clearFavCache(); persist('me', me, 7 * 86400e3); renderAcct(); LV.toast('接口请求未获授权；本机收藏与观看数据仍保留'); };
     var capsPromise = LV.loadCaps().then(function (caps) {
       document.documentElement.setAttribute('data-host', caps.desktop ? 'pc' : 'web');
       document.documentElement.setAttribute('data-titlebar', caps.customTitlebar ? '1' : '0');
