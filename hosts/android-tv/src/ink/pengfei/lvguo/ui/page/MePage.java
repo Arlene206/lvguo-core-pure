@@ -153,10 +153,10 @@ public class MePage extends Page {
         favoriteEmpty = empty(col, "暂无收藏");
         col.addView(favoriteRow, rowLp());
 
-        // ---------- 我的预约：「已上线 / 待上线」用标签切换，同一行卡片里显示；数据没回来前先放占位
+        // ---------- 追更清单：「已上线 / 待上线」用标签切换，同一行卡片里显示；数据没回来前先放占位
         LinearLayout reserveHead = Ui.row(ctx);
         reserveHead.setGravity(Gravity.CENTER_VERTICAL);
-        reserveHead.addView(Ui.text(ctx, "我的预约", 20, Ui.TEXT, true));
+        reserveHead.addView(Ui.text(ctx, "追更清单", 20, Ui.TEXT, true));
         LinearLayout tabs = Ui.row(ctx);
         reserveTabs[0] = reserveTab("已上线", 0);
         reserveTabs[1] = reserveTab("待上线", 1);
@@ -186,7 +186,7 @@ public class MePage extends Page {
         return scroll;
     }
 
-    /** 预约标签：聚焦即切换内容；选中=主色字，聚焦=高亮底。 */
+    /** 追更标签：聚焦即切换内容；选中=主色字，聚焦=高亮底。 */
     private TextView reserveTab(String label, int index) {
         TextView t = Ui.text(ctx, label, 16, Ui.TEXT_2, true);
         t.setGravity(Gravity.CENTER);
@@ -294,7 +294,7 @@ public class MePage extends Page {
         phoneButton.setContentDescription(label);
     }
 
-    /** 头部右侧的数字：观看 / 收藏 / 预约 / 累计时长（或活跃天数）。 */
+    /** 头部右侧的数字：观看 / 收藏 / 追更 / 累计时长（或活跃天数）。 */
     private void renderStats() {
         if (stats == null) return;
         Session.Profile p = Session.profile();
@@ -302,7 +302,7 @@ public class MePage extends Page {
         List<String[]> cells = new ArrayList<>();
         cells.add(new String[]{String.valueOf(Store.history().size()), "看过"});
         cells.add(new String[]{String.valueOf(Store.favorites().size()), "收藏"});
-        cells.add(new String[]{reservationCount >= 0 ? String.valueOf(reservationCount) : "–", "预约"});   // 没加载完先放占位，不突然冒出来
+        cells.add(new String[]{reservationCount >= 0 ? String.valueOf(reservationCount) : "–", "追更"});   // 没加载完先放占位，不突然冒出来
         for (int i = 0; i < cells.size(); i++) {
             LinearLayout cell = Ui.column(ctx);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -454,7 +454,7 @@ public class MePage extends Page {
         reserveSkeleton.setVisibility(!reservationsReady && !reservationsFailed ? View.VISIBLE : View.GONE);
         if (!reservationsReady) {
             reserveRow.setVisibility(View.GONE);
-            reserveEmpty.setText("预约加载失败");
+            reserveEmpty.setText("追更列表加载失败");
             reserveEmpty.setVisibility(reservationsFailed ? View.VISIBLE : View.GONE);
             return;
         }
@@ -464,13 +464,13 @@ public class MePage extends Page {
         reserveRow.clear();
         int n = 0;
         for (Account.Entry e : items) {
-            if (n++ >= ROW_MAX) { reserveRow.add(reservationMore(online ? "我的预约 · 已上线" : "我的预约 · 待上线", items)); break; }
+            if (n++ >= ROW_MAX) { reserveRow.add(reservationMore(online ? "追更清单 · 已上线" : "追更清单 · 待上线", items)); break; }
             PosterCard card = new PosterCard(ctx, series(e.seriesId, e.title, e.cover, e.vid), Ui.CARD_W, Ui.CARD_H);
             if (online) {
                 card.setBadge(e.time > 0 ? date(e.time) + " 上线" : "已上线");
                 card.setOnClickListener(v -> host.openDetail(series(e.seriesId, e.title, e.cover, e.vid)));
             } else {
-                // 待上线：有官方文案用文案，有时间写时间，都没有就只写「待上线」；点卡进详情（那里可查看 / 取消预约，取消需确认）
+                // 待上线：有官方文案用文案，有时间写时间，都没有就只写「待上线」；点卡进详情（那里可查看 / 取消追更，取消需确认）
                 // 有预计上线时间就写时间；没有时间时官方文案带具体日期才用；「敬请期待」这类空话不显示
                 String pub = e.publishText == null ? "" : e.publishText.trim();
                 if (!pub.matches(".*\\d.*")) pub = "";
@@ -482,7 +482,7 @@ public class MePage extends Page {
             reserveRow.add(card);
         }
         reserveRow.setVisibility(items.isEmpty() ? View.GONE : View.VISIBLE);
-        reserveEmpty.setText("暂无预约");
+        reserveEmpty.setText("暂无追更作品");
         reserveEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         if (restoreFocus && reserveRow.size() > 0 && !reserveRow.focusRemembered()) reserveRow.focusFirst();
         bindNav(navId);
