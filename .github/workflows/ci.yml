@@ -20,3 +20,31 @@ jobs:
         run: cargo check --workspace --locked
       - name: Test workspace
         run: cargo test --workspace --locked
+
+  android-tv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Build Android Core
+        run: cargo ndk -t arm64-v8a -t armeabi-v7a build --release -p lvguo-core --locked
+      - name: Build Android TV APK
+        run: |
+          python hosts/android-tv/build_apk.py \
+            --arm64-so target/aarch64-linux-android/release/liblvguo_core.so \
+            --armv7-so target/armv7-linux-androideabi/release/liblvguo_core.so \
+            --out /tmp/lvguo-tv.apk
