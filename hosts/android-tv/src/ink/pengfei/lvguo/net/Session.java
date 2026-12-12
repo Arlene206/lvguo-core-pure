@@ -26,8 +26,16 @@ public final class Session {
     private static final List<Runnable> listeners = new ArrayList<>();
 
     static {
+        // Clear stale account state from older releases; the pure edition is always anonymous.
+        loggedIn = false;
         try {
-            loggedIn = App.prefs() != null && App.prefs().getBoolean(KEY_LOGGED_IN, false);
+            if (App.prefs() != null) {
+                App.prefs().edit()
+                        .putBoolean(KEY_LOGGED_IN, false)
+                        .putBoolean(KEY_EXPIRED, false)
+                        .remove(KEY_PROFILE)
+                        .apply();
+            }
         } catch (Throwable ignored) {}
     }
 
